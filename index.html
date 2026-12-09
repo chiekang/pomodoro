@@ -74,9 +74,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
     </svg>
     <div class="dclock" id="dclock"></div>
     <div class="cinfo">
-      <div class="cdate"><span id="today">POMODORO</span></div>
+      <div class="cdate" id="today">POMODORO</div>
       <div class="lunar" id="lunar" hidden></div>
-      <div class="wx" id="wx" hidden><b id="wxT"></b><span id="wxD"></span><span id="wxS"></span><span class="rain" id="wxR"></span><small id="wxL"></small></div>
+      <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="rain" id="wxR"></div><small id="wxL"></small></div>
       <div class="csum" id="csum"></div>
       <button class="pill" id="openAl">鬧鐘與倒數日</button>
       <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
@@ -407,12 +407,6 @@ body[data-view="clock"] .cv{display:flex}
 .cv .aclock{width:min(76vw,340px);height:auto;aspect-ratio:1}
 .cv .dclock{margin:0;font-size:clamp(52px,17vw,100px);font-weight:200;letter-spacing:.01em;line-height:1}
 body[data-clock="digital"] .cv .dclock{display:block}
-.cdate{font-size:15px;letter-spacing:.24em;color:var(--muted);font-weight:300}
-.wx{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-6px}
-.wx[hidden]{display:none}
-.wx b{font-weight:300;font-size:22px;letter-spacing:.12em;color:var(--ink)}
-.wx span{font-size:13px;letter-spacing:.14em;color:var(--muted)}
-.wx small{font-size:11px;letter-spacing:.18em;color:var(--muted);opacity:.7}
 .ac-face{stroke-width:.35}
 .ac-t{stroke-width:.5}
 .ac-mt{fill:none;stroke:var(--line);stroke-width:.25;stroke-linecap:round}
@@ -441,16 +435,54 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
 </style>
 <style>
 /* 時鐘畫面的資訊區：農曆、天氣、鬧鐘與倒數日；整點提醒；鬧鐘響鈴畫面 */
-.cinfo{display:flex;flex-direction:column;align-items:center;gap:12px}
-.lunar{font-size:13px;letter-spacing:.14em;color:var(--muted);line-height:1.8}
+/* 資訊區的字體編排：數字用 Jost 細體並等寬對齊，中文用 Noto Sans TC；以大小與灰階建立層級，用細線分組 */
+.cinfo{display:flex;flex-direction:column;align-items:stretch;gap:18px;width:min(100%,320px);text-align:left}
+.cinfo>*{min-width:0}
+.cinfo>.wx,.cinfo>.csum,.cinfo>#openAl{padding-top:18px;border-top:1px solid var(--line)}
+.cinfo>#openAl{border-radius:0;border-width:1px 0 0;padding:16px 0 0;text-align:left;background:none}
+.cdate{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;color:var(--ink);font-feature-settings:"tnum"}
+.cdate b{font-family:var(--num);font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cdate i{font-style:normal;font-size:14px;font-weight:300;color:var(--muted);margin-right:8px;letter-spacing:.04em}
+.cdate em{font-style:normal;font-size:13px;font-weight:400;color:var(--muted);letter-spacing:.2em;margin-left:4px;padding-left:14px;border-left:1px solid var(--line);align-self:center}
+.lunar{font-size:13px;letter-spacing:.06em;color:var(--ink);line-height:1.5;margin-top:-6px;display:flex;flex-direction:column;gap:5px}
 .lunar[hidden]{display:none}
 .lunar b{color:var(--accent);font-weight:500}
-.lunar .lt{font-size:12px;opacity:.85}
-.wx .rain{letter-spacing:.1em}
+.lunar .lt{font-size:12px;color:var(--muted)}
+.lunar .lt b{color:var(--ink)}
+.tg{display:inline-block;font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-right:10px;padding-right:10px;border-right:1px solid var(--line);line-height:1}
+.wx{display:flex;flex-direction:column;gap:14px}
+.wx[hidden]{display:none}
+.wx-now{display:flex;align-items:baseline;gap:4px;line-height:1}
+.wx-now b{font-family:var(--num);font-weight:200;font-size:56px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wx-now sup{font-family:var(--num);font-weight:200;font-size:26px;align-self:flex-start;margin-top:.08em;line-height:1;color:var(--muted)}
+.wx-now span{font-size:16px;font-weight:400;letter-spacing:.14em;margin-left:12px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin:0}
+.kv div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.kv dt{font-size:10.5px;letter-spacing:.18em;color:var(--muted);font-weight:400;white-space:nowrap}
+.kv dd{margin:0;font-family:var(--num);font-weight:300;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wx .rain{font-size:12.5px;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px;line-height:1.5}
+.wx .rain::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--short)}
 .wx .rain.hot{color:var(--long)}
-.csum{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);letter-spacing:.1em;line-height:1.7}
+.wx .rain.hot::before{background:var(--long)}
+.wx small{font-size:10.5px;letter-spacing:.16em;color:var(--muted);opacity:.75}
+.csum{display:flex;flex-direction:column;gap:10px}
 .csum:empty{display:none}
-.csum b{color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
+.cs{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.cs .n{font-size:14px;letter-spacing:.06em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs .v{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;color:var(--ink)}
+.cs .v b{font-family:var(--num);font-weight:300;font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
+.cs .v i{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.1em}
+#openAl{font-size:12.5px;letter-spacing:.14em;color:var(--muted)}
+#openAl::after{content:"　→"}
+@media (max-width:899px) and (orientation:portrait){
+  .cinfo{text-align:center;align-items:stretch}
+  .cdate,.wx-now{justify-content:center}
+  .lunar{align-items:center}
+  .kv div{align-items:center}.kv{text-align:center}
+  .wx .rain{justify-content:center}
+  .cinfo>#openAl{text-align:center}
+  .cs{justify-content:space-between}
+}
 .addbox{padding:12px 0 4px;display:flex;flex-direction:column;gap:10px}
 .frow{display:flex;gap:8px}
 .inp{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
@@ -489,8 +521,9 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   .cv{flex-direction:row;gap:clamp(24px,6vw,56px)}
   .cv .aclock{width:min(calc(100dvh - 130px),300px)}
   .cv .dclock{font-size:clamp(44px,10vw,84px)}
-  .cinfo{align-items:flex-start;text-align:left;gap:8px}
-  .wx{align-items:flex-start}
+  .cinfo{gap:10px;width:min(100%,280px)}
+  .cdate b{font-size:30px}.wx-now b{font-size:40px}.wx{gap:10px}
+  .cinfo>.wx,.cinfo>.csum,.cinfo>#openAl{padding-top:10px}
 }
 @media (orientation:landscape) and (max-height:380px){
   .lunar .lt,.csum,#openAl{display:none}
@@ -499,8 +532,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   .cv{flex-direction:row;justify-content:center;gap:clamp(40px,6vw,96px)}
   .cv .aclock{width:clamp(280px,calc(100vh - 190px),640px);flex:0 0 auto}
   .cv .dclock{font-size:clamp(80px,17vh,200px)}
-  .cinfo{align-items:flex-start;text-align:left;gap:14px;flex:0 0 clamp(260px,24vw,340px);width:clamp(260px,24vw,340px);min-width:0}
-  .wx{align-items:flex-start}
+  .cinfo{flex:0 0 clamp(280px,24vw,340px);width:clamp(280px,24vw,340px)}
   .cv .dclock{white-space:nowrap}
 }
 </style>
@@ -605,7 +637,8 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   function $(id){return document.getElementById(id)}
 
   var segs="";for(var s=0;s<4;s++)segs+='<span class="seg"></span>';$("segs").innerHTML=segs;
-  var d=new Date();$("today").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 週"+"日一二三四五六".charAt(d.getDay());
+  var lastDate="";function renderDate(d){var k=d.getMonth()+"-"+d.getDate();if(k===lastDate)return;lastDate=k;var el=$("today");el.textContent="";el.appendChild(mk("b",null,String(d.getMonth()+1)));el.appendChild(mk("i",null,"月"));el.appendChild(mk("b",null,String(d.getDate())));el.appendChild(mk("i",null,"日"));el.appendChild(mk("em",null,"週"+"日一二三四五六".charAt(d.getDay())))}
+  renderDate(new Date());
 
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function load(){try{
@@ -723,12 +756,13 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     if(c>=71&&c<=77)return"下雪";if(c>=80&&c<=82)return"陣雨";if(c===85||c===86)return"陣雪";
     if(c>=95)return"雷雨";return"";
   }
+  function kv(el,rows){el.textContent="";rows.forEach(function(r){var c=mk("div");c.appendChild(mk("dt",null,r[0]));c.appendChild(mk("dd",null,r[1]));el.appendChild(c)})}
   function showWx(d,label){
     var el=$("wx");
     try{
       var cu=d.current,dl=d.daily;
-      $("wxT").textContent=wxName(cu.weather_code)+" "+Math.round(cu.temperature_2m)+"°";
-      $("wxD").textContent="最高 "+Math.round(dl.temperature_2m_max[0])+"° · 最低 "+Math.round(dl.temperature_2m_min[0])+"° · 降雨機率 "+Math.round(dl.precipitation_probability_max[0]||0)+"%";
+      var wt=$("wxT");wt.textContent="";wt.appendChild(mk("b",null,String(Math.round(cu.temperature_2m))));wt.appendChild(mk("sup",null,"°"));wt.appendChild(mk("span",null,wxName(cu.weather_code)));
+      kv($("wxD"),[["最高",Math.round(dl.temperature_2m_max[0])+"°"],["最低",Math.round(dl.temperature_2m_min[0])+"°"],["降雨機率",Math.round(dl.precipitation_probability_max[0]||0)+"%"]]);
       $("wxL").textContent=label;fillWx2(d);
       el.hidden=false;
     }catch(e){el.hidden=true}
@@ -831,8 +865,8 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     if(fest.length){if(L)l1.appendChild(document.createTextNode(" · "));l1.appendChild(mk("b",null,fest.join("、")))}
     if(l1.childNodes.length)el.appendChild(l1);
     var l2=mk("div","lt");
-    if(term){l2.appendChild(document.createTextNode("今日節氣 "));l2.appendChild(mk("b",null,term))}
-    else{var nt=nextTerm(y,mo,da);if(nt)l2.appendChild(document.createTextNode("下個節氣 "+nt.n+" · "+(nt.k===1?"明天":nt.k+" 天後")))}
+    if(term){l2.appendChild(mk("span","tg","今日節氣"));l2.appendChild(mk("b",null,term))}
+    else{var nt=nextTerm(y,mo,da);if(nt){l2.appendChild(mk("span","tg","下個節氣"));l2.appendChild(document.createTextNode(nt.n+"　"+(nt.k===1?"明天":nt.k+" 天後")))}}
     if(l2.childNodes.length)el.appendChild(l2);
     el.hidden=!el.childNodes.length;
   }
@@ -856,7 +890,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   function fillWx2(d){
     try{
       var dl=d.daily;
-      $("wxS").textContent="日出 "+dl.sunrise[0].slice(11,16)+" · 日落 "+dl.sunset[0].slice(11,16);
+      kv($("wxS"),[["日出",dl.sunrise[0].slice(11,16)],["日落",dl.sunset[0].slice(11,16)]]);
       var r=rainLine(d),el=$("wxR");el.textContent=r.t;el.className="rain"+(r.hot?" hot":"");
     }catch(e){$("wxS").textContent="";$("wxR").textContent=""}
   }
@@ -892,12 +926,11 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   }
   function renderSum(){
     var box=$("csum");box.textContent="";
+    function row(n,v,u){var r=mk("div","cs");r.appendChild(mk("span","n",n));var q=mk("span","v");q.appendChild(mk("b",null,v));if(u)q.appendChild(mk("i",null,u));r.appendChild(q);box.appendChild(r)}
     var na=nextAlarm();
-    if(na){var r=mk("div");r.appendChild(document.createTextNode("下一個鬧鐘 "));r.appendChild(mk("b",null,na.t));r.appendChild(document.createTextNode(" · "+na.when+(na.label?" · "+na.label:"")));box.appendChild(r)}
+    if(na)row("下一個鬧鐘　"+na.when+(na.label?"・"+na.label:""),na.t,"");
     cfg.cd.map(function(x){return {n:x.n,k:daysTo(x.d)}}).filter(function(x){return x.k>=0}).sort(function(a,b){return a.k-b.k}).slice(0,2).forEach(function(x){
-      var r=mk("div");r.appendChild(document.createTextNode(x.n+" · "+(x.k===0?"就是今天":"還有 ")));
-      if(x.k>0){r.appendChild(mk("b",null,String(x.k)));r.appendChild(document.createTextNode(" 天"))}
-      box.appendChild(r);
+      if(x.k===0)row(x.n,"今天","");else row(x.n,String(x.k),"天");
     });
   }
   function renderPanel(){
@@ -1027,7 +1060,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   }
   function updateClock(){
     var d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),c=cfg.clock==="analog"?"analog":"digital";
-    $("today").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 週"+"日一二三四五六".charAt(d.getDay());
+    renderDate(d);
     if(c==="digital"){
       var t;
       var ss=cfg.secs?":"+pad(s):"";
