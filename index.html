@@ -496,9 +496,12 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   .lunar .lt,.csum,#openAl{display:none}
 }
 @media (min-width:900px) and (min-height:600px){
-  .cv{gap:16px}
-  .cv .aclock{width:clamp(220px,calc(100vh - 500px),520px)}
-  .cv .dclock{font-size:clamp(64px,13vh,160px)}
+  .cv{flex-direction:row;justify-content:center;gap:clamp(40px,6vw,96px)}
+  .cv .aclock{width:clamp(280px,calc(100vh - 190px),640px);flex:0 0 auto}
+  .cv .dclock{font-size:clamp(80px,17vh,200px)}
+  .cinfo{align-items:flex-start;text-align:left;gap:14px;flex:0 0 clamp(260px,24vw,340px);width:clamp(260px,24vw,340px);min-width:0}
+  .wx{align-items:flex-start}
+  .cv .dclock{white-space:nowrap}
 }
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
