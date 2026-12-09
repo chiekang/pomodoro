@@ -613,12 +613,34 @@ body:not([data-view="clock"]) .fest{display:none}
 .fest.k-moon .fmoon{display:block;right:9%;top:9%;width:min(22vmin,190px);height:min(22vmin,190px);border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbe6,#f6e7b0 65%,#e9d28b);box-shadow:0 0 90px 24px rgba(255,236,170,.4);opacity:.85;animation:mglow 7s ease-in-out infinite}
 @keyframes mglow{0%,100%{box-shadow:0 0 90px 24px rgba(255,236,170,.32)}50%{box-shadow:0 0 120px 36px rgba(255,236,170,.5)}}
 .inp.bd{flex:0 0 96px;text-align:center;padding:7px 10px}
+/* 時鐘配色：夜間黑底（紅秒針）與聖誕 */
+body[data-view="clock"][data-ct="night"]{--bg:#000;--ink:#d6d6d2;--muted:#5f6368;--line:#17191b;--focus:#ff3b30;--accent:#ff3b30;--short:#86b79d;--long:#8fb0cf;color-scheme:dark;background-image:none}
+body[data-view="clock"][data-ct="xmas"]{--bg:#0c261b;--ink:#f7f0df;--muted:#a9c4b0;--line:#27533d;--focus:#e5434d;--accent:#e5434d;--short:#e8c45f;--long:#8fd3a8;color-scheme:dark;background-image:none}
+body[data-view="clock"][data-ct="night"] .sky,body[data-view="clock"][data-ct="xmas"] .sky,
+body[data-view="clock"][data-ct="night"] .fx-gl,body[data-view="clock"][data-ct="xmas"] .fx-gl,
+body[data-view="clock"][data-ct="night"] .fx-cl,body[data-view="clock"][data-ct="xmas"] .fx-cl,
+body[data-view="clock"][data-ct="night"] .fx-sun,body[data-view="clock"][data-ct="xmas"] .fx-sun{display:none!important}
+body[data-view="clock"][data-ct="night"] .ac-s{stroke:#ff3b30}
+body[data-view="clock"][data-ct="night"] .ac-dot{fill:#ff3b30}
+body[data-view="clock"][data-ct="night"] .ac-t{stroke:#7b7f85}
+body[data-view="clock"][data-ct="xmas"] .ac-face{stroke:#c9353f;stroke-width:.3}
+body[data-view="clock"][data-ct="xmas"] .ac-t{stroke:#e8c45f}
+body[data-view="clock"][data-ct="xmas"] .ac-mt{stroke:#3f7a5c}
+body[data-view="clock"][data-ct="xmas"] .ac-s{stroke:#ff5a5f}
+body[data-view="clock"][data-ct="xmas"] .ac-dot{fill:#e8c45f}
+body[data-view="clock"][data-ct="xmas"] .dclock{text-shadow:0 0 28px rgba(232,196,95,.28)}
+body[data-view="clock"][data-ct="xmas"] .cdate b,body[data-view="clock"][data-ct="xmas"] .wx-now b{color:#f7f0df}
+body[data-view="clock"][data-ct="xmas"] .lunar b,body[data-view="clock"][data-ct="xmas"] .arc-c.ev{color:#e8c45f}
+.fest.k-xmas .xl{display:block;left:0;right:0;top:0;height:34px;filter:drop-shadow(0 0 5px rgba(255,214,140,.65));animation:xlt 2.6s ease-in-out infinite;
+  background:radial-gradient(circle at 12px 14px,#ff5a5f 0 5px,transparent 6px) 0 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#f6cf5e 0 5px,transparent 6px) 48px 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#5fd08c 0 5px,transparent 6px) 96px 0/144px 34px repeat-x}
+.fest.k-xmas .xl::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:rgba(255,255,255,.2)}
+@keyframes xlt{0%,100%{opacity:.6}50%{opacity:1}}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
 <div class="stars" id="stars" aria-hidden="true"></div>
 <div class="fx-gl" id="fxgl" aria-hidden="true"></div>
-<div class="fest" id="fest" aria-hidden="true"><i class="fl l1"></i><i class="fl l2"></i><i class="fl l3"></i><i class="fmoon"></i><canvas id="festc"></canvas></div>
+<div class="fest" id="fest" aria-hidden="true"><i class="fl l1"></i><i class="fl l2"></i><i class="fl l3"></i><i class="fmoon"></i><i class="xl"></i><canvas id="festc"></canvas></div>
 <div class="hpulse" id="hpulse" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="scrim" id="scrim"></div>
@@ -674,6 +696,12 @@ body:not([data-view="clock"]) .fest{display:none}
   <div class="pills" id="clockSeg" role="group" aria-label="顯示目前時間">
     <button class="pill" data-c="digital" aria-pressed="true">數位</button>
     <button class="pill" data-c="analog" aria-pressed="false">指針</button>
+  </div>
+  <div class="grp">時鐘配色</div>
+  <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
+    <button class="pill" data-ct="auto" aria-pressed="true">跟隨主題</button>
+    <button class="pill" data-ct="night" aria-pressed="false">夜間黑底</button>
+    <button class="pill" data-ct="xmas" aria-pressed="false">聖誕</button>
   </div>
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
@@ -732,7 +760,7 @@ body:not([data-view="clock"]) .fest{display:none}
 
 <script>
 (function(){
-  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,stars:true,glow:true,tip:true,curve:true,fest:true,bday:""};
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,ct:"auto",stars:true,glow:true,tip:true,curve:true,fest:true,bday:""};
   var STATE={focus:"專注中",short:"短休息",long:"長休息"};
   var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
   var IDX={focus:0,short:1,long:2};
@@ -775,7 +803,7 @@ body:not([data-view="clock"]) .fest{display:none}
       $("gf").setAttribute("x2",gx.toFixed(1));
       $("grow").setAttribute("aria-valuenow",Math.round(el2*100));
     }
-    document.body.dataset.mode=mode;document.body.dataset.style=cfg.style||"nordic";document.body.dataset.clock=cfg.clock==="analog"?"analog":"digital";document.body.dataset.secs=cfg.secs?"on":"off";document.body.dataset.view=cfg.view==="clock"?"clock":"timer";
+    document.body.dataset.mode=mode;document.body.dataset.style=cfg.style||"nordic";document.body.dataset.clock=cfg.clock==="analog"?"analog":"digital";document.body.dataset.secs=cfg.secs?"on":"off";document.body.dataset.view=cfg.view==="clock"?"clock":"timer";document.body.dataset.ct=cfg.ct||"auto";
     document.querySelectorAll(".vtab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===(cfg.view==="clock"?"clock":"timer")?"true":"false")});
     if(mode!==shownMode){shownMode=mode;if(mode!=="focus")newTip(mode)}
     $("ind").style.transform="translateX("+IDX[mode]*100+"%)";
@@ -798,6 +826,7 @@ body:not([data-view="clock"]) .fest{display:none}
     document.querySelectorAll("#styleSeg .th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===(cfg.style||"nordic")?"true":"false")});
     document.querySelectorAll("#growSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g===(cfg.grow||"tomato")?"true":"false")});
     document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.c===(cfg.clock||"digital")?"true":"false")});
+    document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.ct===(cfg.ct||"auto")?"true":"false")});
     $("sw-12h").setAttribute("aria-checked",!!cfg.h12);
     $("sw-secs").setAttribute("aria-checked",!!cfg.secs);
     $("sw-wx").setAttribute("aria-checked",cfg.wx!==false);
@@ -1330,13 +1359,14 @@ body:not([data-view="clock"]) .fest{display:none}
   var festKind="",festRun="",festRaf=0,festP=[];
   function festCompute(d){
     festKind="";
-    if(cfg.fest===false){festApply();return}
+    if(cfg.fest===false){festKind=cfg.ct==="xmas"?"xmas":"";festApply();return}
     var y=d.getFullYear(),mo=d.getMonth()+1,da=d.getDate(),L=lunarOf(y,d.getMonth(),da),f=festivals(d,L,termOn(y,d.getMonth(),da));
     var b=(cfg.bday||"").match(/^(\d{1,2})[\/\-.](\d{1,2})$/);
     if(b&&+b[1]===mo&&+b[2]===da)festKind="bday";
     else if(f.indexOf("除夕")>=0||f.indexOf("春節")>=0||f.indexOf("元宵節")>=0||(L&&!L.leap&&L.m===1&&L.d<=5))festKind="lantern";
     else if(mo===12&&(da===24||da===25))festKind="xmas";
     else if(f.indexOf("中秋節")>=0)festKind="moon";
+    if(cfg.ct==="xmas"&&festKind!=="bday")festKind="xmas";
     festApply();
   }
   function festApply(){
@@ -1683,6 +1713,7 @@ body:not([data-view="clock"]) .fest{display:none}
   $("tip").addEventListener("click",function(){newTip(mode);this.blur()});
   document.querySelectorAll("#growSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.grow=b.dataset.g;growKey="";save();render()})});
   document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.clock=b.dataset.c;save();render();updateClock()})});
+  document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true)})});
   $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
   $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
   $("sw-wx").addEventListener("click",function(){cfg.wx=(cfg.wx===false);save();render();loadWx()});
