@@ -626,7 +626,6 @@ body:not([data-view="clock"]) .fx{display:none}
     <button class="th" data-t="dark" aria-pressed="false"><span class="sw8" style="background:#1d1f21"></span>深色</button>
     <button class="th" data-t="black" aria-pressed="false"><span class="sw8" style="background:#000"></span>純黑</button>
   </div>
-  <div class="row"><span>背景隨時段變化<small class="note">早上清亮、傍晚偏暖、夜裡偏藍</small></span><button class="sw" id="sw-sky" role="switch" aria-checked="true" aria-label="背景隨時段變化"></button></div>
   </div>
 
   <div class="tp" data-p="clock" hidden>
@@ -639,6 +638,7 @@ body:not([data-view="clock"]) .fx{display:none}
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
 
   <div class="grp">畫面資訊</div>
+  <div class="row"><span>背景隨時段變化<small class="note">隨日出日落改變天色，只在時鐘畫面</small></span><button class="sw" id="sw-sky" role="switch" aria-checked="true" aria-label="背景隨時段變化"></button></div>
   <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
   <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
   <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
@@ -1404,8 +1404,8 @@ body:not([data-view="clock"]) .fx{display:none}
       if(m){var lum=(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;a=lum<0.35?24:38}
     }catch(e){}
     r.style.setProperty("--sky",skyColor());
-    if(cfg.sky&&cfg.view==="clock"&&cfg.fx!==false)a=Math.min(a+16,56);
-    r.style.setProperty("--sky-a",cfg.sky?a+"%":"0%");
+    if(cfg.view==="clock"&&cfg.fx!==false)a=Math.min(a+16,56);
+    r.style.setProperty("--sky-a",(cfg.sky&&cfg.view==="clock")?a+"%":"0%");
   }
   function wakeNote(t){$("wakeNote").textContent=t}
   function wakeOn(){
@@ -1491,7 +1491,7 @@ body:not([data-view="clock"]) .fx{display:none}
   $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
   $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
   $("sw-wx").addEventListener("click",function(){cfg.wx=(cfg.wx===false);save();render();loadWx()});
-  document.querySelectorAll(".vtab").forEach(function(b){b.addEventListener("click",function(){cfg.view=b.dataset.view;save();render();updateClock();loadWx()})});
+  document.querySelectorAll(".vtab").forEach(function(b){b.addEventListener("click",function(){cfg.view=b.dataset.view;save();render();updateSky();updateClock();loadWx()})});
   $("cchip").addEventListener("click",function(){cfg.view="timer";save();render()});
   document.querySelectorAll("#themeSeg .th").forEach(function(b){b.addEventListener("click",function(){cfg.theme=b.dataset.t;save();applyTheme();render();updateSky()})});
   document.querySelectorAll("#styleSeg .th").forEach(function(b){b.addEventListener("click",function(){cfg.style=b.dataset.s;save();render();updateSky()})});
