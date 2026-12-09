@@ -76,6 +76,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
     <div class="cinfo">
       <div class="cdate" id="today">POMODORO</div>
       <div class="lunar" id="lunar" hidden></div>
+      <div class="arc" id="arc" hidden></div>
       <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="rain" id="wxR"></div><small id="wxL"></small></div>
       <div class="csum" id="csum"></div>
       <button class="pill" id="openAl">鬧鐘與倒數日</button>
@@ -535,8 +536,42 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   .cinfo{flex:0 0 clamp(280px,24vw,340px);width:clamp(280px,24vw,340px)}
   .cv .dclock{white-space:nowrap}
 }
+/* 時鐘畫面：日月弧線、月相、天氣動態背景 */
+.moon{display:inline-block;vertical-align:-3px;margin-right:6px}
+.lunar .mp{margin-left:8px;color:var(--muted);font-size:12px;letter-spacing:.08em}
+.arc{margin-top:2px}.arc[hidden]{display:none}
+.arcsvg{display:block;width:100%;height:auto;overflow:visible}
+.arcsvg circle,.arcsvg path.m{stroke:none}
+.a-hz{stroke:var(--line);stroke-width:1}
+.a-base{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:1.5 4.5;stroke-linecap:round;opacity:.7}
+.a-done{fill:none;stroke-width:1.6;stroke-linecap:round}
+.a-done.day{stroke:#f0a93a}.a-done.night{stroke:var(--long)}
+.arc-c{font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin-top:4px}
+.fx{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;overflow:hidden}
+.fx.on{display:block}
+body:not([data-view="clock"]) .fx{display:none}
+.fx canvas{position:absolute;inset:0}
+.fx i{position:absolute;display:none}
+.fx-sun{left:0;top:0;width:100%;height:60%;background:radial-gradient(circle at var(--sx,50%) -6%,rgba(255,206,120,.42),rgba(255,206,120,0) 46%);animation:sunb 9s ease-in-out infinite}
+.fx.k-sun .fx-sun,.fx.k-part .fx-sun{display:block}
+.fx.k-part .fx-sun{opacity:.7}
+@keyframes sunb{0%,100%{opacity:.75}50%{opacity:1}}
+.fx-cl{height:140px;border-radius:50%;filter:blur(34px);background:color-mix(in srgb,var(--ink) 8%,transparent);animation:cld linear infinite}
+.fx-cl.c1{top:6%;width:46vw;animation-duration:80s}
+.fx-cl.c2{top:24%;width:38vw;animation-duration:110s;animation-delay:-40s;opacity:.8}
+.fx-cl.c3{top:56%;width:52vw;animation-duration:140s;animation-delay:-90s;opacity:.7}
+@keyframes cld{from{transform:translateX(-60vw)}to{transform:translateX(130vw)}}
+.fx.k-part .c1,.fx.k-nightpart .c1{display:block;opacity:.7}
+.fx.k-part .c2,.fx.k-nightpart .c2{display:block;opacity:.5}
+.fx.k-cloud .fx-cl,.fx.k-rain .c1,.fx.k-rain .c2,.fx.k-storm .fx-cl,.fx.k-fog .fx-cl{display:block}
+.fx.k-cloud .fx-cl{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.fx.k-storm .fx-cl,.fx.k-rain .fx-cl{background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.fx.k-fog .fx-cl{height:220px;background:color-mix(in srgb,var(--ink) 9%,transparent);filter:blur(50px)}
+@media (max-width:899px) and (orientation:portrait){.arc{display:block}}
+@media (orientation:landscape) and (max-height:480px){.arc{display:none!important}}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
+<div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
 <div class="hpulse" id="hpulse" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="scrim" id="scrim"></div>
@@ -572,6 +607,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
   <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
   <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
+  <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
   <div class="row"><span>整點輕提醒<small class="note">整點時畫面邊緣柔和發光一下，不出聲</small></span><button class="sw" id="sw-hourly" role="switch" aria-checked="true" aria-label="整點輕提醒"></button></div>
   <div class="row"><span>整點報時動畫<small class="note">時鐘畫面整點時，指針式依小時數逐格亮起，數位式跳動一下</small></span><button class="sw" id="sw-hanim" role="switch" aria-checked="true" aria-label="整點報時動畫"></button></div>
 
@@ -696,7 +732,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     $("sw-12h").setAttribute("aria-checked",!!cfg.h12);
     $("sw-secs").setAttribute("aria-checked",!!cfg.secs);
     $("sw-wx").setAttribute("aria-checked",cfg.wx!==false);
-    $("sw-lunar").setAttribute("aria-checked",cfg.lunar!==false);
+    $("sw-lunar").setAttribute("aria-checked",cfg.lunar!==false);$("sw-fx").setAttribute("aria-checked",cfg.fx!==false);
     $("sw-hourly").setAttribute("aria-checked",cfg.hourly!==false);
     $("sw-hanim").setAttribute("aria-checked",cfg.hanim!==false);
     $("sw-alsound").setAttribute("aria-checked",cfg.alsound!==false);
@@ -763,7 +799,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
       var cu=d.current,dl=d.daily;
       var wt=$("wxT");wt.textContent="";wt.appendChild(mk("b",null,String(Math.round(cu.temperature_2m))));wt.appendChild(mk("sup",null,"°"));wt.appendChild(mk("span",null,wxName(cu.weather_code)));
       kv($("wxD"),[["最高",Math.round(dl.temperature_2m_max[0])+"°"],["最低",Math.round(dl.temperature_2m_min[0])+"°"],["降雨機率",Math.round(dl.precipitation_probability_max[0]||0)+"%"]]);
-      $("wxL").textContent=label;fillWx2(d);
+      $("wxL").textContent=label;fillWx2(d);WXC=cu.weather_code;fxSync(true);
       el.hidden=false;
     }catch(e){el.hidden=true}
   }
@@ -861,8 +897,10 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     var y=d.getFullYear(),mo=d.getMonth(),da=d.getDate(),L=lunarOf(y,mo,da),term=termOn(y,mo,da),fest=festivals(d,L,term);
     el.textContent="";
     var l1=mk("div");
+    l1.appendChild(moonIcon(moonPhase(d),7));
     if(L)l1.appendChild(document.createTextNode("農曆"+(L.leap?"閏":"")+LMN.charAt(L.m-1)+"月"+lunarDayName(L.d)));
-    if(fest.length){if(L)l1.appendChild(document.createTextNode(" · "));l1.appendChild(mk("b",null,fest.join("、")))}
+    l1.appendChild(mk("span","mp",moonName(moonPhase(d))));
+    if(fest.length){l1.appendChild(document.createTextNode(" · "));l1.appendChild(mk("b",null,fest.join("、")))}
     if(l1.childNodes.length)el.appendChild(l1);
     var l2=mk("div","lt");
     if(term){l2.appendChild(mk("span","tg","今日節氣"));l2.appendChild(mk("b",null,term))}
@@ -891,6 +929,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     try{
       var dl=d.daily;
       kv($("wxS"),[["日出",dl.sunrise[0].slice(11,16)],["日落",dl.sunset[0].slice(11,16)]]);
+      var hm=function(x){return +x.slice(11,13)+ +x.slice(14,16)/60};SUN={sr:hm(dl.sunrise[0]),ss:hm(dl.sunset[0])};arcKey="";updateSky();arcUpdate(new Date());
       var r=rainLine(d),el=$("wxR");el.textContent=r.t;el.className="rain"+(r.hot?" hot":"");
     }catch(e){$("wxS").textContent="";$("wxR").textContent=""}
   }
@@ -1015,15 +1054,123 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
     }
   }
   function clockExtras(d,h,m,s){
+    arcUpdate(d);fxSync(false);
     var mkey=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+h+"-"+m;
     if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum()}
     checkAlarms(d,h,m);
     if(m===0&&s<4){var hk=dayKey()+"-"+h;if(hk!==lastHourKey){lastHourKey=hk;hourFire(h)}}
   }
+  // ===== 月相、日月弧線、天氣動態 =====
+  var SVGNS="http://www.w3.org/2000/svg",WXC=null,arcKey="";
+  function sv(tag,attrs,parent){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+  function moonPhase(d){
+    var days=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-Date.UTC(2000,0,6,18,14))/864e5;
+    var p=(days/29.530588853)%1;return p<0?p+1:p;
+  }
+  function moonName(p){
+    if(p<.03||p>=.97)return"新月";if(p<.22)return"眉月";if(p<.28)return"上弦月";if(p<.47)return"盈凸月";
+    if(p<.53)return"滿月";if(p<.72)return"虧凸月";if(p<.78)return"下弦月";return"殘月";
+  }
+  function drawMoon(g,p,r){
+    sv("circle",{r:r,fill:"color-mix(in srgb,var(--ink) 16%,transparent)"},g);
+    var c=Math.cos(2*Math.PI*p),rx=Math.abs(c)*r,wax=p<.5,sw,
+        edge=wax?"M0,"+(-r)+" A"+r+","+r+" 0 0 1 0,"+r:"M0,"+(-r)+" A"+r+","+r+" 0 0 0 0,"+r;
+    if(p<.03||p>=.97)return;
+    if(wax)sw=p<.25?0:1;else sw=p<.75?0:1;
+    sv("path",{d:edge+" A"+rx.toFixed(2)+","+r+" 0 0 "+sw+" 0,"+(-r)+"Z",fill:"#ecdca4"},g);
+  }
+  function moonIcon(p,r){
+    var s=sv("svg",{viewBox:(-r-1)+" "+(-r-1)+" "+(2*r+2)+" "+(2*r+2),width:2*r+4,height:2*r+4,"class":"moon","aria-hidden":"true"});
+    drawMoon(sv("g",{},s),p,r);return s;
+  }
+  var ARC_C=-44;
+  function arcPt(t){var u=1-t;return [14+272*t,u*u*64+2*t*u*ARC_C+t*t*64]}
+  function arcUpdate(d){
+    var el=$("arc");
+    if(cfg.fx===false||cfg.view!=="clock"||!SUN){el.hidden=true;return}
+    var h=d.getHours()+d.getMinutes()/60,key=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+d.getHours()+"-"+d.getMinutes();
+    if(key===arcKey&&!el.hidden)return;arcKey=key;
+    var sr=SUN.sr,ss=SUN.ss,day=h>=sr&&h<ss,t,rem,cap;
+    if(day){t=(h-sr)/(ss-sr);rem=ss-h}
+    else{var len=24-ss+sr,e=h>=ss?h-ss:h+24-ss;t=e/len;rem=len-e}
+    var hh=Math.floor(rem),mm=Math.round((rem-hh)*60);if(mm===60){hh++;mm=0}
+    cap=(day?"日照還剩 ":"距離日出 ")+(hh?hh+" 小時 ":"")+mm+" 分";
+    el.textContent="";
+    var svg=sv("svg",{viewBox:"0 0 300 76","class":"arcsvg"},el),i,pts=[];
+    sv("line",{x1:0,y1:64,x2:300,y2:64,"class":"a-hz"},svg);
+    sv("path",{d:"M14,64 Q150,"+ARC_C+" 286,64","class":"a-base"},svg);
+    for(i=0;i<=24;i++)pts.push(arcPt(t*i/24).map(function(v){return v.toFixed(1)}).join(","));
+    sv("path",{d:"M"+pts.join(" L"),"class":"a-done "+(day?"day":"night")},svg);
+    var pt=arcPt(t),g=sv("g",{transform:"translate("+pt[0].toFixed(1)+","+pt[1].toFixed(1)+")"},svg);
+    if(day){sv("circle",{r:11,fill:"#f2b84b","fill-opacity":".18"},g);sv("circle",{r:6,fill:"#f0a93a"},g)}
+    else{sv("circle",{r:12,fill:"#ecdca4","fill-opacity":".12"},g);drawMoon(g,moonPhase(d),7)}
+    el.appendChild(mk("div","arc-c",cap));
+    el.hidden=false;
+    var r=document.documentElement;
+    r.style.setProperty("--sx",day?(t*100).toFixed(1)+"%":"50%");
+  }
+  var fxOn=false,fxRaf=0,fxKind="",fxP=[],fxW=0,fxH=0,fxInk="",fxT=0,fxCl=null;
+  function fxKindOf(c,day){
+    if(c==null)return"";
+    if((c>=51&&c<=67)||(c>=80&&c<=82))return"rain";
+    if(c>=95)return"storm";
+    if((c>=71&&c<=77)||c===85||c===86)return"snow";
+    if(c===45||c===48)return"fog";
+    if(c===3)return"cloud";
+    if(c===1||c===2)return day?"part":"nightpart";
+    return day?"sun":"clear";
+  }
+  function fxSync(force){
+    var box=$("fx"),want=cfg.fx!==false&&cfg.view==="clock"&&!document.hidden;
+    var d=new Date(),h=d.getHours()+d.getMinutes()/60,day=SUN?(h>=SUN.sr&&h<SUN.ss):(h>=6&&h<18);
+    var kind=want?fxKindOf(WXC,day):"";
+    if(!want||!kind){if(fxOn||force){box.className="fx";fxStop();fxOn=false;fxKind=""}return}
+    if(kind===fxKind&&fxOn&&!force)return;
+    fxKind=kind;fxOn=true;box.className="fx on k-"+kind;
+    var canvasKinds=kind==="rain"||kind==="storm"||kind==="snow";
+    fxStop();
+    var cv=$("fxc");cv.style.display=canvasKinds?"block":"none";
+    if(canvasKinds)fxStart(kind);
+  }
+  function fxStop(){if(fxRaf)cancelAnimationFrame(fxRaf);fxRaf=0;var c=$("fxc").getContext("2d");c.clearRect(0,0,$("fxc").width,$("fxc").height)}
+  function fxStart(kind){
+    var cv=$("fxc"),ctx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2),i;
+    function size(){fxW=innerWidth;fxH=innerHeight;cv.width=fxW*dpr;cv.height=fxH*dpr;cv.style.width=fxW+"px";cv.style.height=fxH+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+    size();window.onresize=size;
+    try{fxInk=getComputedStyle(document.body).color}catch(e){fxInk="rgb(40,40,40)"}
+    var m=fxInk.match(/[\d.]+/g)||[40,40,40],rgb=m[0]+","+m[1]+","+m[2];
+    var snow=kind==="snow",n=snow?70:Math.min(110,Math.round(fxW/12));
+    fxP=[];for(i=0;i<n;i++)fxP.push({x:Math.random()*fxW,y:Math.random()*fxH,z:.4+Math.random()*.6,s:Math.random()*6.28});
+    var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,flash=0,nextFlash=0;
+    function frame(ts){
+      ctx.clearRect(0,0,fxW,fxH);
+      if(kind==="storm"){
+        if(ts>nextFlash){flash=1;nextFlash=ts+5000+Math.random()*9000}
+        if(flash>0){ctx.fillStyle="rgba(255,255,255,"+(flash*.10)+")";ctx.fillRect(0,0,fxW,fxH);flash-=.04}
+      }
+      for(i=0;i<fxP.length;i++){
+        var p=fxP[i];
+        if(snow){
+          ctx.fillStyle="rgba("+rgb+","+(.16+.3*p.z)+")";ctx.beginPath();ctx.arc(p.x+Math.sin(p.s)*8,p.y,1+2.2*p.z,0,6.283);ctx.fill();
+          if(!still){p.y+=.35+1.1*p.z;p.s+=.012;p.x+=Math.sin(p.s)*.2}
+        }else{
+          var L=10+18*p.z;ctx.strokeStyle="rgba("+rgb+","+(.10+.22*p.z)+")";ctx.lineWidth=.8+.6*p.z;
+          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-L*.14,p.y+L);ctx.stroke();
+          if(!still){p.y+=7+9*p.z;p.x-=1+1.2*p.z}
+        }
+        if(p.y>fxH+20){p.y=-20;p.x=Math.random()*fxW}
+        if(p.x<-20)p.x=fxW+10;
+      }
+      if(!still)fxRaf=requestAnimationFrame(frame);
+    }
+    fxRaf=requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange",function(){fxSync(true)});
   function wireExtras(){
     document.addEventListener("pointerdown",function(){ensureAudio()},{once:true,capture:true});
     function tg(id,key,after){$(id).addEventListener("click",function(){cfg[key]=cfg[key]===false;save();render();if(after)after()})}
     tg("sw-lunar","lunar",function(){lastMinKey="";renderLunar(new Date())});
+    tg("sw-fx","fx",function(){lastMinKey="";arcKey="";fxSync(true);arcUpdate(new Date())});
     tg("sw-hourly","hourly");tg("sw-hanim","hanim");tg("sw-alsound","alsound");
     $("openAl").addEventListener("click",function(){renderPanel();sheet2(true)});
     $("done2").addEventListener("click",function(){sheet2(false)});
@@ -1212,15 +1359,23 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
   function bump(){var b=$("startBtn");b.classList.remove("bounce");void b.offsetWidth;b.classList.add("bounce")}
   var SKY=[[0,"#2c3a78"],[5,"#3d4a8a"],[7,"#cfe6ff"],[10,"#e6f3ff"],[13,"#fff3cf"],[16,"#ffd98a"],[18,"#ff9d6b"],[19.5,"#c47fa8"],[21.5,"#5b5ba8"],[24,"#2c3a78"]];
   function hex(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+  var SUN=null;
+  function skyKeys(){
+    if(!SUN)return SKY;
+    var sr=SUN.sr,ss=SUN.ss,mid=(sr+ss)/2,n=SKY[0][1];
+    var k=[[0,n],[sr-1.5,"#3d4a8a"],[sr+.5,"#cfe6ff"],[sr+3.5,"#e6f3ff"],[mid+.5,"#fff3cf"],[ss-1.5,"#ffd98a"],[ss,"#ff9d6b"],[ss+1.5,"#c47fa8"],[ss+3.5,"#5b5ba8"],[24,n]];
+    for(var i=1;i<k.length;i++)if(k[i][0]<=k[i-1][0])k[i][0]=k[i-1][0]+.01;
+    return k;
+  }
   function skyColor(){
-    var d=new Date(),h=d.getHours()+d.getMinutes()/60;
-    for(var i=1;i<SKY.length;i++){
-      if(h<=SKY[i][0]){
-        var a=SKY[i-1],b=SKY[i],t=(h-a[0])/(b[0]-a[0]),ca=hex(a[1]),cb=hex(b[1]);
+    var d=new Date(),h=d.getHours()+d.getMinutes()/60,K=skyKeys();
+    for(var i=1;i<K.length;i++){
+      if(h<=K[i][0]){
+        var a=K[i-1],b=K[i],t=(h-a[0])/(b[0]-a[0]),ca=hex(a[1]),cb=hex(b[1]);
         return "rgb("+ca.map(function(v,k){return Math.round(v+(cb[k]-v)*t)}).join(",")+")";
       }
     }
-    return SKY[0][1];
+    return K[0][1];
   }
   function updateSky(){
     var r=document.documentElement,a=36;
@@ -1229,6 +1384,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
       if(m){var lum=(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;a=lum<0.35?24:38}
     }catch(e){}
     r.style.setProperty("--sky",skyColor());
+    if(cfg.sky&&cfg.view==="clock"&&cfg.fx!==false)a=Math.min(a+16,56);
     r.style.setProperty("--sky-a",cfg.sky?a+"%":"0%");
   }
   function wakeNote(t){$("wakeNote").textContent=t}
