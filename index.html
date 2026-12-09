@@ -636,6 +636,37 @@ body[data-view="clock"][data-ct="xmas"] .lunar b,body[data-view="clock"][data-ct
   background:radial-gradient(circle at 12px 14px,#ff5a5f 0 5px,transparent 6px) 0 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#f6cf5e 0 5px,transparent 6px) 48px 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#5fd08c 0 5px,transparent 6px) 96px 0/144px 34px repeat-x}
 .fest.k-xmas .xl::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:rgba(255,255,255,.2)}
 @keyframes xlt{0%,100%{opacity:.6}50%{opacity:1}}
+/* 新增深色時鐘配色：深海、琥珀、極光 */
+body[data-view="clock"][data-ct="sea"]{--bg:#06141f;--ink:#dff1f7;--muted:#6f93a3;--line:#17384a;--focus:#4fd1e8;--accent:#4fd1e8;--short:#6fe0b4;--long:#6aa9ff;color-scheme:dark;background:radial-gradient(120% 70% at 50% -10%,#0f3550 0%,transparent 70%),linear-gradient(#071a29,#04101a)}
+body[data-view="clock"][data-ct="amber"]{--bg:#14100c;--ink:#f1dfc2;--muted:#9a8467;--line:#3a2c1d;--focus:#ff9f1c;--accent:#ff9f1c;--short:#e0b25a;--long:#d98f5c;color-scheme:dark;background:radial-gradient(110% 60% at 50% 0%,#33200d 0%,transparent 72%),#120e0a}
+body[data-view="clock"][data-ct="aurora"]{--bg:#080a18;--ink:#e8ecff;--muted:#8a93c4;--line:#232850;--focus:#5af0b8;--accent:#5af0b8;--short:#5af0b8;--long:#a58bff;color-scheme:dark;background:#070916}
+body[data-view="clock"]:is([data-ct="sea"],[data-ct="amber"],[data-ct="aurora"])::before,
+body[data-view="clock"]:is([data-ct="sea"],[data-ct="amber"],[data-ct="aurora"]) .fx-gl,
+body[data-view="clock"]:is([data-ct="sea"],[data-ct="amber"],[data-ct="aurora"]) .fx-cl,
+body[data-view="clock"]:is([data-ct="sea"],[data-ct="amber"],[data-ct="aurora"]) .fx-sun,
+body[data-view="clock"]:is([data-ct="sea"],[data-ct="amber"]) .sky{display:none!important}
+body[data-view="clock"][data-ct="aurora"] .sky{display:block!important;opacity:1;inset:-12% -14%;
+  background:radial-gradient(70% 45% at 18% 2%,rgba(70,235,175,.30),transparent 70%),radial-gradient(65% 42% at 82% 4%,rgba(150,100,255,.32),transparent 70%),radial-gradient(60% 30% at 50% 0%,rgba(90,160,255,.16),transparent 75%);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-3%);opacity:.7}to{transform:translateX(3%);opacity:1}}
+body[data-view="clock"][data-ct="sea"] .ac-face{stroke:#1d4a63}
+body[data-view="clock"][data-ct="sea"] .ac-t{stroke:#8fd6e6}
+body[data-view="clock"][data-ct="sea"] .ac-mt{stroke:#1d4a63}
+body[data-view="clock"][data-ct="sea"] .ac-s{stroke:#4fd1e8;filter:drop-shadow(0 0 .6px #4fd1e8)}
+body[data-view="clock"][data-ct="sea"] .ac-dot{fill:#4fd1e8}
+body[data-view="clock"][data-ct="sea"] .dclock{text-shadow:0 0 30px rgba(79,209,232,.3)}
+body[data-view="clock"][data-ct="amber"] .ac-face{stroke:#4a3620}
+body[data-view="clock"][data-ct="amber"] .ac-t{stroke:#d9a24a}
+body[data-view="clock"][data-ct="amber"] .ac-mt{stroke:#4a3620}
+body[data-view="clock"][data-ct="amber"] .ac-s{stroke:#ff9f1c}
+body[data-view="clock"][data-ct="amber"] .ac-dot{fill:#ff9f1c}
+body[data-view="clock"][data-ct="amber"] .dclock{color:#ffc46b;text-shadow:0 0 26px rgba(255,159,28,.42)}
+body[data-view="clock"][data-ct="amber"] .cdate b,body[data-view="clock"][data-ct="amber"] .wx-now b{color:#f6e3c4}
+body[data-view="clock"][data-ct="aurora"] .ac-face{stroke:#2a3066}
+body[data-view="clock"][data-ct="aurora"] .ac-t{stroke:#9aa6ff}
+body[data-view="clock"][data-ct="aurora"] .ac-mt{stroke:#2a3066}
+body[data-view="clock"][data-ct="aurora"] .ac-s{stroke:#5af0b8;filter:drop-shadow(0 0 .7px #5af0b8)}
+body[data-view="clock"][data-ct="aurora"] .ac-dot{fill:#5af0b8}
+body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,150,255,.35)}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -700,10 +731,14 @@ body[data-view="clock"][data-ct="xmas"] .lunar b,body[data-view="clock"][data-ct
   </div>
   <div class="grp">時鐘配色</div>
   <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
-    <button class="pill" data-ct="auto" aria-pressed="true">跟隨主題</button>
-    <button class="pill" data-ct="night" aria-pressed="false">夜間黑底</button>
+    <button class="pill" data-ct="auto" aria-pressed="true">日常</button>
+    <button class="pill" data-ct="night" aria-pressed="false">午夜</button>
+    <button class="pill" data-ct="sea" aria-pressed="false">深海</button>
+    <button class="pill" data-ct="amber" aria-pressed="false">琥珀</button>
+    <button class="pill" data-ct="aurora" aria-pressed="false">極光</button>
     <button class="pill" data-ct="xmas" aria-pressed="false">聖誕</button>
   </div>
+  <small class="note">日常：跟隨「番茄鐘」分頁的外觀風格與螢幕主題；其餘五款是深色底，只用在時鐘畫面。</small>
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
 
