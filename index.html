@@ -169,6 +169,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
 .scrim.open{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:440px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);padding:22px 24px max(24px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s cubic-bezier(.3,.7,.2,1);max-height:88%;overflow-y:auto}
 .sheet.open{transform:none}
+.stabs{display:flex;gap:4px;margin:10px 0 2px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.stab{flex:1;padding:8px 0;border-radius:999px;font-size:14px;letter-spacing:.14em;color:var(--muted);transition:background .25s,color .25s}
+.stab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+body[data-style="pixel"] .stabs,body[data-style="pixel"] .stab{border-radius:0}
+.tp[hidden]{display:none}
+.tp>.grp:first-child{margin-top:16px}
+
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sh h2{margin:0;font-size:15px;font-weight:500;letter-spacing:.32em}
 .done{font-size:14px;color:var(--muted);padding:8px 0 8px 12px;letter-spacing:.1em}
@@ -575,20 +582,25 @@ body:not([data-view="clock"]) .fx{display:none}
 <div class="hpulse" id="hpulse" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="scrim" id="scrim"></div>
-<section class="sheet" id="sheet" aria-label="設定" aria-hidden="true">
+<section class="sheet" id="sheet" aria-label="設定" aria-hidden="true" data-tab="timer">
   <div class="sh"><h2>設定</h2><button class="done" id="doneBtn">完成</button></div>
+  <div class="stabs" role="tablist" aria-label="設定分類">
+    <button class="stab" role="tab" data-tab="timer" aria-selected="true">番茄鐘</button>
+    <button class="stab" role="tab" data-tab="clock" aria-selected="false">時鐘</button>
+  </div>
 
+  <div class="tp" data-p="timer">
   <div class="grp">時間長度</div>
   <div class="row"><span>專注</span><div class="step"><button data-k="focus" data-d="-1" aria-label="專注減一分鐘">−</button><output id="o-focus">25 分</output><button data-k="focus" data-d="1" aria-label="專注加一分鐘">+</button></div></div>
   <div class="row"><span>短休息</span><div class="step"><button data-k="short" data-d="-1" aria-label="短休息減一分鐘">−</button><output id="o-short">5 分</output><button data-k="short" data-d="1" aria-label="短休息加一分鐘">+</button></div></div>
   <div class="row"><span>長休息</span><div class="step"><button data-k="long" data-d="-1" aria-label="長休息減一分鐘">−</button><output id="o-long">15 分</output><button data-k="long" data-d="1" aria-label="長休息加一分鐘">+</button></div></div>
+
 
   <div class="grp">行為</div>
   <div class="row"><span>提示音<small class="note">預設關閉，適合圖書館</small></span><button class="sw" id="sw-sound" role="switch" aria-checked="false" aria-label="提示音"></button></div>
   <div class="row"><span>震動<small class="note">iPhone 的瀏覽器通常不支援</small></span><button class="sw" id="sw-vibe" role="switch" aria-checked="true" aria-label="震動"></button></div>
   <div class="row"><span>自動開始下一階段</span><button class="sw" id="sw-auto" role="switch" aria-checked="false" aria-label="自動開始下一階段"></button></div>
   <div class="row"><span>計時時保持螢幕亮起<small class="note" id="wakeNote">開始計時後生效</small></span><button class="sw" id="sw-wake" role="switch" aria-checked="true" aria-label="計時時保持螢幕亮起"></button></div>
-  <div class="row"><span>背景隨時段變化<small class="note">早上清亮、傍晚偏暖、夜裡偏藍</small></span><button class="sw" id="sw-sky" role="switch" aria-checked="true" aria-label="背景隨時段變化"></button></div>
 
   <div class="grp">外觀風格</div>
   <div class="themes" id="styleSeg" role="group" aria-label="外觀風格">
@@ -597,19 +609,6 @@ body:not([data-view="clock"]) .fx{display:none}
     <button class="th" data-s="pixel" aria-pressed="false"><span class="sw8" style="border-radius:4px;background:linear-gradient(135deg,#1a1c2c 55%,#ef7d57 55%)"></span>像素</button>
     <button class="th" data-s="stars" aria-pressed="false"><span class="sw8" style="background:linear-gradient(135deg,#0a0e24 55%,#9db4ff 55%)"></span>星空</button>
   </div>
-
-  <div class="grp">時鐘樣式</div>
-  <div class="pills" id="clockSeg" role="group" aria-label="顯示目前時間">
-    <button class="pill" data-c="digital" aria-pressed="true">數位</button>
-    <button class="pill" data-c="analog" aria-pressed="false">指針</button>
-  </div>
-  <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
-  <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
-  <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
-  <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
-  <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
-  <div class="row"><span>整點輕提醒<small class="note">整點時畫面邊緣柔和發光一下，不出聲</small></span><button class="sw" id="sw-hourly" role="switch" aria-checked="true" aria-label="整點輕提醒"></button></div>
-  <div class="row"><span>整點報時動畫<small class="note">時鐘畫面整點時，指針式依小時數逐格亮起，數位式跳動一下</small></span><button class="sw" id="sw-hanim" role="switch" aria-checked="true" aria-label="整點報時動畫"></button></div>
 
   <div class="grp">底部進度條</div>
   <div class="pills" id="growSeg" role="group" aria-label="底部進度條">
@@ -626,6 +625,27 @@ body:not([data-view="clock"]) .fx{display:none}
     <button class="th" data-t="light" aria-pressed="false"><span class="sw8" style="background:#f3f3f1"></span>淺色</button>
     <button class="th" data-t="dark" aria-pressed="false"><span class="sw8" style="background:#1d1f21"></span>深色</button>
     <button class="th" data-t="black" aria-pressed="false"><span class="sw8" style="background:#000"></span>純黑</button>
+  </div>
+  <div class="row"><span>背景隨時段變化<small class="note">早上清亮、傍晚偏暖、夜裡偏藍</small></span><button class="sw" id="sw-sky" role="switch" aria-checked="true" aria-label="背景隨時段變化"></button></div>
+  </div>
+
+  <div class="tp" data-p="clock" hidden>
+  <div class="grp">顯示方式</div>
+  <div class="pills" id="clockSeg" role="group" aria-label="顯示目前時間">
+    <button class="pill" data-c="digital" aria-pressed="true">數位</button>
+    <button class="pill" data-c="analog" aria-pressed="false">指針</button>
+  </div>
+  <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
+  <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
+
+  <div class="grp">畫面資訊</div>
+  <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
+  <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
+  <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
+
+  <div class="grp">整點提醒</div>
+  <div class="row"><span>整點輕提醒<small class="note">整點時畫面邊緣柔和發光一下，不出聲</small></span><button class="sw" id="sw-hourly" role="switch" aria-checked="true" aria-label="整點輕提醒"></button></div>
+  <div class="row"><span>整點報時動畫<small class="note">時鐘畫面整點時，指針式依小時數逐格亮起，數位式跳動一下</small></span><button class="sw" id="sw-hanim" role="switch" aria-checked="true" aria-label="整點報時動畫"></button></div>
   </div>
 </section>
 
@@ -1401,7 +1421,13 @@ body:not([data-view="clock"]) .fx{display:none}
     if(cfg.theme==="auto"){if(origTheme===null)r.removeAttribute("data-theme");else r.setAttribute("data-theme",origTheme)}
     else r.setAttribute("data-theme",cfg.theme)}
 
-  function sheet(open){$("sheet").classList.toggle("open",open);$("scrim").classList.toggle("open",open);
+  function setTab(t){
+    $("sheet").dataset.tab=t;
+    document.querySelectorAll(".stab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false")});
+    document.querySelectorAll(".tp").forEach(function(p){p.hidden=p.dataset.p!==t});
+  }
+  document.querySelectorAll(".stab").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab);$("sheet").scrollTop=0})});
+  function sheet(open){if(open)setTab(cfg.view==="clock"?"clock":"timer");$("sheet").classList.toggle("open",open);$("scrim").classList.toggle("open",open);
     $("sheet").setAttribute("aria-hidden",!open);$("settingsBtn").setAttribute("aria-expanded",open);
     if(open)$("doneBtn").focus()}
 
