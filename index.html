@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="番茄鐘">
+<meta name="theme-color" content="#f3f3f1">
+<title>番茄鐘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500;700&family=Shippori+Mincho:wght@400;500&family=Press+Start+2P&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* 北歐極簡：霧白底、墨色字、極細線條；色彩只用在進度環、底線與開關這幾個小地方 */
+:root{--bg:#f3f3f1;--ink:#26282b;--muted:#8b8f94;--line:#dcdcd8;
+  --focus:#b4543f;--short:#5f8a74;--long:#5b7c99;--accent:var(--focus);
+  --num:"Jost","Noto Sans TC",system-ui,sans-serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="black"]){--bg:#1d1f21;--ink:#e9e9e6;--muted:#868a8f;--line:#33363a;--focus:#d9806b;--short:#86b79d;--long:#8fb0cf;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1f21;--ink:#e9e9e6;--muted:#868a8f;--line:#33363a;--focus:#d9806b;--short:#86b79d;--long:#8fb0cf;color-scheme:dark}
+:root[data-theme="black"]{--bg:#000;--ink:#e6e6e3;--muted:#7a7e83;--line:#1e2023;--focus:#d9806b;--short:#86b79d;--long:#8fb0cf;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:var(--body);font-weight:400;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent;
+  padding:max(22px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+body[data-mode="focus"]{--accent:var(--focus)}body[data-mode="short"]{--accent:var(--short)}body[data-mode="long"]{--accent:var(--long)}
+/* 專注時進度環的顏色：從鳥尾草綠經黃、橙，逐漸變成番茄紅，紅的比例由 JS 的 --p 決定 */
+body{--prog:var(--accent)}
+body[data-mode="focus"]{--prog:color-mix(in oklch,var(--focus) var(--p,0%),var(--short))}
+@supports not (color:color-mix(in oklch,red,blue)){body[data-mode="focus"]{--prog:var(--accent)}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body data-mode="focus" data-style="nordic">
+
+<style>
+.app{max-width:380px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:34px}
+.top{display:flex;align-items:flex-start;justify-content:space-between}
+.top h1{margin:0;font-size:15px;font-weight:500;letter-spacing:.32em}
+.top p{margin:6px 0 0;font-size:12px;color:var(--muted);letter-spacing:.1em;font-weight:300}
+.bare{width:44px;height:44px;margin:-10px -12px 0 0;display:grid;place-items:center;color:var(--muted);transition:color .2s}
+.bare:hover{color:var(--ink)}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.tab{padding:10px 0 14px;font-size:14px;font-weight:300;color:var(--muted);letter-spacing:.14em;transition:color .3s}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:500}
+.ind{position:absolute;left:0;bottom:-1px;height:2px;width:calc(100%/3);background:var(--accent);transition:transform .45s cubic-bezier(.3,.7,.2,1),background .45s}
+.ind::after{content:"";position:absolute;left:30%;right:30%;top:0;bottom:0;background:var(--accent)}
+.ind{background:none}
+</style>
+<div class="app">
+  <header class="top">
+    <div class="views" role="tablist" aria-label="畫面">
+      <button class="vtab" role="tab" data-view="timer" aria-selected="true">番茄鐘</button>
+      <button class="vtab" role="tab" data-view="clock" aria-selected="false">時鐘</button>
+    </div>
+    <button class="bare fs" id="fsBtn" aria-label="全螢幕" title="全螢幕（F）" hidden>
+      <svg class="i" viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <button class="bare" id="settingsBtn" aria-label="開啟設定" aria-expanded="false" aria-controls="sheet">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <section class="cv" id="cv" aria-label="時鐘">
+    <svg class="aclock" id="aclock" viewBox="0 0 40 40" aria-hidden="true">
+      <circle class="ac-face" cx="20" cy="20" r="19.2"/>
+      <g id="actk"></g>
+      <line class="ac-h" id="ah" x1="20" y1="22" x2="20" y2="10.5"/>
+      <line class="ac-m" id="am" x1="20" y1="22.5" x2="20" y2="5.8"/>
+      <line class="ac-s" id="as" x1="20" y1="23.5" x2="20" y2="4.6"/>
+      <circle class="ac-dot" cx="20" cy="20" r=".9"/>
+    </svg>
+    <div class="dclock" id="dclock"></div>
+    <div class="cdate"><span id="today">POMODORO</span></div>
+    <div class="wx" id="wx" hidden><b id="wxT"></b><span id="wxD"></span><small id="wxL"></small></div>
+    <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="模式">
+    <span class="ind" id="ind" aria-hidden="true"></span>
+    <button class="tab" role="tab" data-mode="focus" aria-selected="true">專注</button>
+    <button class="tab" role="tab" data-mode="short" aria-selected="false">短休息</button>
+    <button class="tab" role="tab" data-mode="long" aria-selected="false">長休息</button>
+  </div>
+
+<style>
+.dial{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:0 auto}
+.dial svg{width:100%;height:100%;overflow:visible}
+.track{fill:none;stroke:var(--line);stroke-width:1}
+.arc{fill:none;stroke:var(--prog);stroke-width:2;stroke-linecap:round}
+.knob{fill:var(--bg);stroke:var(--prog);stroke-width:2}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.state{font-size:12px;letter-spacing:.38em;color:var(--prog);font-weight:400;padding-left:.38em}
+.time{font-family:var(--num);font-weight:200;font-size:clamp(64px,21vw,90px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.sub{font-size:12px;color:var(--muted);letter-spacing:.12em;font-weight:300}
+</style>
+  <section class="dial" aria-label="倒數計時">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track" cx="100" cy="100" r="92"></circle>
+      <circle class="arc" id="arc" cx="100" cy="100" r="92" transform="rotate(-90 100 100)"></circle>
+      <g id="knob"><circle class="knob" cx="100" cy="8" r="4.5"></circle></g>
+    </svg>
+    <div class="breath" id="breath" aria-hidden="true"></div>
+    <div class="center">
+      <div class="state" id="state">準備專注</div>
+      <div class="time" id="time" role="timer" aria-live="off"><span class="dg" id="d0">2</span><span class="dg" id="d1">5</span><span class="colon">:</span><span class="dg" id="d2">0</span><span class="dg" id="d3">0</span></div>
+      <div class="sub" id="sub">第 1 個番茄</div>
+      <div class="cue" id="cue" aria-hidden="true"><span>吸氣</span><span class="co">吐氣</span></div>
+      <div class="pop" id="pop" aria-hidden="true">+1</div>
+    </div>
+  </section>
+
+<style>
+.controls{display:flex;align-items:center;justify-content:center;gap:36px}
+.round{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);transition:transform .15s,color .2s,border-color .2s}
+.round:hover{color:var(--ink);border-color:var(--muted)}
+.round:active{transform:scale(.93)}
+.play{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);transition:transform .15s,opacity .2s}
+.play:active{transform:scale(.94);opacity:.85}
+.play svg{width:26px;height:26px;fill:currentColor;stroke:none}
+</style>
+  <button class="tip" id="tip" aria-label="休息提醒，點一下換一張"><span class="tk">休息提醒</span><b id="tipT">看遠方 20 秒</b><span class="td" id="tipD">望向窗外或房間最遠的地方，讓盯著近處的眼睛休息一下。</span></button>
+  <div class="controls">
+    <button class="round" id="resetBtn" aria-label="重設本階段"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+    <button class="play" id="startBtn" aria-label="開始"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z"/></svg></button>
+    <button class="round" id="skipBtn" aria-label="跳到下一階段"><svg class="i" viewBox="0 0 24 24"><path d="M6 5.5l9 6.5-9 6.5z"/><path d="M19 5.5v13"/></svg></button>
+  </div>
+
+<style>
+.stats{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
+.cap{font-size:11px;letter-spacing:.24em;color:var(--muted);font-weight:300;margin-bottom:10px}
+.dots{display:flex;gap:10px}
+.seg{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted);transition:background .4s,border-color .4s}
+.seg.on{background:var(--focus);border-color:var(--focus)}
+.big{text-align:right}
+.big b{font-family:var(--num);font-weight:200;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.big span{font-size:12px;color:var(--muted);margin-left:5px;font-weight:300}
+.hint{color:var(--muted);font-size:12px;text-align:left;line-height:1.9;margin:0;font-weight:300;letter-spacing:.04em}
+</style>
+  <section class="stats" aria-label="今日進度">
+    <div><div class="cap">本輪 · 每 4 個長休息</div><div class="dots" id="segs"></div></div>
+    <div class="big"><div class="cap">今日</div><b id="todayCount">0</b><span>個</span></div>
+  </section>
+  <p class="hint">計時以系統時間為準，切換 App 回來仍準確。提示音預設關閉，適合安靜的地方。</p>
+  <div class="grow" id="grow" role="progressbar" aria-label="專注進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="0 0 320 56" aria-hidden="true">
+      <line class="gt" x1="24" y1="46" x2="296" y2="46"/>
+      <line class="gf" id="gf" x1="24" y1="46" x2="24" y2="46"/>
+      <circle class="gg" cx="288" cy="32" r="14"/>
+      <g id="tm" transform="translate(24 46) scale(.4)">
+        <circle class="tb" cx="0" cy="-14" r="14"/>
+        <path class="th" d="M-8.5 -19 A9 9 0 0 1 -3 -24.5"/>
+        <path class="tc" d="M0 -27 L-8 -23 L-5 -30 L-1 -26 L0 -33 L1 -26 L5 -30 L8 -23 Z"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.28);opacity:0;pointer-events:none;transition:opacity .35s;z-index:9}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:440px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);padding:22px 24px max(24px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s cubic-bezier(.3,.7,.2,1);max-height:88%;overflow-y:auto}
+.sheet.open{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sh h2{margin:0;font-size:15px;font-weight:500;letter-spacing:.32em}
+.done{font-size:14px;color:var(--muted);padding:8px 0 8px 12px;letter-spacing:.1em}
+.grp{font-size:11px;letter-spacing:.28em;color:var(--muted);font-weight:300;margin:22px 0 2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.row>span{font-size:15px;font-weight:300}
+.note{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:36px;height:36px;font-size:20px;font-weight:200;color:var(--muted);line-height:1}
+.step button:hover{color:var(--ink)}
+.step output{min-width:56px;text-align:center;font-family:var(--num);font-weight:300;font-size:16px;font-variant-numeric:tabular-nums}
+.sw{width:44px;height:24px;border-radius:12px;border:1px solid var(--muted);position:relative;transition:background .3s,border-color .3s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .3s,background .3s}
+.sw[aria-checked="true"]{border-color:var(--accent);background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px);background:var(--bg)}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 0 4px}
+.th{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:300;letter-spacing:.08em}
+.sw8{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);outline:1.5px solid transparent;outline-offset:3px;transition:outline-color .25s}
+.th[aria-pressed="true"]{color:var(--ink);font-weight:500}
+.th[aria-pressed="true"] .sw8{outline-color:var(--ink)}
+</style>
+<style>
+/* 橫放手機：錶盤在左，其餘內容排在右側，不需要捲動 */
+@media (orientation:landscape) and (max-height:560px){
+  .app{max-width:880px;display:grid;grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"dial top" "dial tabs" "dial controls" "dial stats";
+    grid-template-rows:auto auto 1fr auto;column-gap:clamp(28px,6vw,64px);row-gap:18px;align-items:center}
+  .top{grid-area:top;align-self:start}
+  .tabs{grid-area:tabs}
+  .dial{grid-area:dial;--d:min(calc(100vh - 44px),44vw);--d:min(calc(100dvh - 44px),44vw);width:var(--d);margin:0}
+  .time{font-size:calc(var(--d)*.26)}
+  .controls{grid-area:controls}
+  .stats{grid-area:stats;align-self:end}
+  .hint{display:none}
+  .sheet{max-height:94%;max-width:520px}
+}
+/* Safari 橫放時上下工具列會吃掉高度，這時把元件再縮小一些 */
+@media (orientation:landscape) and (max-height:380px){
+  .app{row-gap:12px}
+  .top p{display:none}
+  .tab{padding:6px 0 10px}
+  .play{width:62px;height:62px}
+  .round{width:44px;height:44px}
+  .controls{gap:30px}
+  .stats{padding-top:12px}
+  .cap{margin-bottom:6px}
+  .big b{font-size:30px}
+}
+</style>
+<style>
+/* 最後 60 秒衝刺：進度環變粗、數字呼吸；最後 10 秒數字轉色、呼吸加快 */
+.arc{transition:stroke-width .8s}
+body.sprint .arc{stroke-width:3.4}
+body.sprint .time{animation:breathe 2.2s ease-in-out infinite}
+body.final .time{animation-duration:.9s;color:var(--prog)}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.03)}}
+/* 完成儀式：全幕色光閃一下，預備完成的番茄 +1 浮起 */
+.flash{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0}
+.flash.go{animation:flash 1.2s ease-out}
+@keyframes flash{0%{opacity:.6}100%{opacity:0}}
+.pop{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-family:var(--num);font-weight:200;font-size:34px;color:var(--focus);opacity:0;pointer-events:none}
+.pop.go{animation:pop 1.8s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,12px)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px)}}
+</style>
+<style>
+/* 電腦版：全螢幕按鈕、提示訊息，以及大螢幕時把錶盤放大到剛好填滿畫面高度 */
+.top .fs{margin:-10px 0 0 auto}
+.top .fs[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:13px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:30;max-width:90vw;text-align:center;letter-spacing:.04em}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px) and (min-height:600px){
+  .app{max-width:680px;gap:28px}
+  .dial{--d:clamp(260px,calc(100vh - 450px),560px);width:var(--d)}
+  .time{font-size:calc(var(--d)*.26)}
+  .state,.sub{font-size:14px}
+  .play{width:92px;height:92px}
+  .round{width:60px;height:60px}
+  .hint{display:none}
+}
+</style>
+<style>
+/* ===== 外觀風格包：各自帶配色、字體與形狀，用 body[data-style] 切換；北歐是預設，無需額外規則 ===== */
+body:not([data-style="nordic"]) #themeSeg{opacity:.35;pointer-events:none}
+body:not([data-style="nordic"]) #themeGrp::after{content:" · 此風格自帶配色"}
+
+/* 和紙：米白紙、墨色、朱紅印章感，襯線字體 */
+body[data-style="washi"]{--bg:#ece5d6;--ink:#2a2622;--muted:#8a8070;--line:#d3c9b3;--focus:#c23b22;--short:#5d7a52;--long:#3b5878;
+  --num:"Shippori Mincho","Noto Serif TC",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-style="washi"] .time{font-weight:400;letter-spacing:.02em}
+body[data-style="washi"] .state{border:1px solid currentColor;border-radius:2px;padding:5px 8px 5px calc(8px + .38em)}
+body[data-style="washi"] .arc{stroke-width:3}
+body[data-style="washi"].sprint .arc{stroke-width:4.6}
+body[data-style="washi"] .knob{fill:var(--prog);stroke:var(--bg)}
+body[data-style="washi"] .play{border-radius:18px;background:var(--focus);color:#f6efe0}
+body[data-style="washi"] .round{border-radius:14px}
+body[data-style="washi"] .seg{border-radius:2px}
+body[data-style="washi"] .tab[aria-selected="true"]{font-weight:700}
+
+/* 像素：復古遊戲機、硬邊陰影、掃描線 */
+body[data-style="pixel"]{--bg:#1a1c2c;--ink:#f4f4f4;--muted:#8b93b8;--line:#3b4066;--focus:#ef7d57;--short:#a7f070;--long:#41a6f6;
+  --num:"Press Start 2P",ui-monospace,monospace;--body:"DotGothic16","Noto Sans TC",monospace;color-scheme:dark}
+body[data-style="pixel"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+body[data-style="pixel"] .time{font-size:clamp(32px,11vw,46px);font-weight:400;letter-spacing:0}
+body[data-style="pixel"] .state{font-size:12px;letter-spacing:.2em;padding-left:.2em}
+body[data-style="pixel"] .track,body[data-style="pixel"] .arc{stroke-width:8;shape-rendering:crispEdges}
+body[data-style="pixel"] .arc{stroke-linecap:butt}
+body[data-style="pixel"].sprint .arc{stroke-width:11}
+body[data-style="pixel"] .knob{display:none}
+body[data-style="pixel"] .play{border-radius:0;background:var(--focus);color:var(--bg);box-shadow:5px 5px 0 #000}
+body[data-style="pixel"] .play:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000;opacity:1}
+body[data-style="pixel"] .round{border-radius:0;border:3px solid var(--line)}
+body[data-style="pixel"] .stats{border-top:3px solid var(--line)}
+body[data-style="pixel"] .seg{border-radius:0;width:12px;height:12px;border-width:2px}
+body[data-style="pixel"] .big b{font-size:22px;font-weight:400}
+body[data-style="pixel"] .sw,body[data-style="pixel"] .sw::after,body[data-style="pixel"] .sw8,body[data-style="pixel"] .toast{border-radius:0}
+body[data-style="pixel"] .sheet{border-top:4px solid var(--line)}
+body[data-style="pixel"] .pop{font-size:22px}
+@media (orientation:landscape) and (max-height:560px){body[data-style="pixel"] .time{font-size:calc(var(--d)*.15)}}
+@media (min-width:900px) and (min-height:600px){body[data-style="pixel"] .time{font-size:calc(var(--d)*.15)}}
+
+/* 星空：深夜漸層、閃爍的星點、發光的進度環 */
+body[data-style="stars"]{--bg:#0a0e24;--ink:#eef0ff;--muted:#8c93c0;--line:#27305c;--focus:#ff8f7e;--short:#7fe3c4;--long:#9db4ff;color-scheme:dark;
+  background:radial-gradient(120% 60% at 50% 0%,#241a66 0%,transparent 72%),linear-gradient(#0a0e24,#060918);background-attachment:fixed}
+body[data-style="stars"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;animation:twinkle 5s ease-in-out infinite alternate;
+  background-image:radial-gradient(2px 2px at 8% 12%,#fff 0,transparent 100%),radial-gradient(1.5px 1.5px at 22% 38%,#cfd6ff 0,transparent 100%),radial-gradient(2px 2px at 35% 8%,#fff 0,transparent 100%),radial-gradient(1.5px 1.5px at 48% 26%,#fff 0,transparent 100%),radial-gradient(2.5px 2.5px at 63% 14%,#fff 0,transparent 100%),radial-gradient(1.5px 1.5px at 77% 33%,#cfd6ff 0,transparent 100%),radial-gradient(2px 2px at 91% 9%,#fff 0,transparent 100%),radial-gradient(1.5px 1.5px at 14% 62%,#fff 0,transparent 100%),radial-gradient(2px 2px at 29% 80%,#cfd6ff 0,transparent 100%),radial-gradient(1.5px 1.5px at 52% 70%,#fff 0,transparent 100%),radial-gradient(2.5px 2.5px at 71% 84%,#fff 0,transparent 100%),radial-gradient(1.5px 1.5px at 88% 58%,#cfd6ff 0,transparent 100%),radial-gradient(1.5px 1.5px at 5% 92%,#fff 0,transparent 100%),radial-gradient(2px 2px at 96% 90%,#fff 0,transparent 100%)}
+@keyframes twinkle{from{opacity:.4}to{opacity:1}}
+body[data-style="stars"] .app{position:relative;z-index:1}
+body[data-style="stars"] .arc{filter:drop-shadow(0 0 6px var(--prog))}
+body[data-style="stars"] .knob{fill:var(--prog);stroke:#fff;stroke-width:1.5}
+body[data-style="stars"] .time{text-shadow:0 0 28px color-mix(in srgb,var(--prog) 45%,transparent)}
+body[data-style="stars"] .play{background:var(--accent);color:#0a0e24;box-shadow:0 0 30px -4px var(--accent)}
+body[data-style="stars"] .round{background:rgba(255,255,255,.04)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.dg{display:inline-block}
+.colon{display:inline-block;opacity:.45}
+/* 開始／暫停按鈕的彈跳 */
+.play.bounce{animation:bounce .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bounce{0%{transform:scale(1)}25%{transform:scale(.84)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+/* 隨一天時間變化的背景光：清晨淡藍白、中午亮、傍晚橙紅、夜晚深藍 */
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(140% 70% at 50% -8%,color-mix(in srgb,var(--sky,#fff) var(--sky-a,35%),transparent),transparent 72%)}
+:root[data-theme="black"] .sky,body[data-style="pixel"] .sky,body[data-style="stars"] .sky{display:none}
+</style>
+<style>
+/* 休息模式：呈現呼吸引導圈（4 秒吸、約 6 秒吐）與一張隨機小提醒 */
+.breath{position:absolute;inset:0;margin:auto;width:64%;height:64%;border-radius:50%;pointer-events:none;opacity:0;
+  background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);transform:scale(.66);transition:opacity .5s}
+body:not([data-mode="focus"]) .breath{opacity:1;animation:breathGuide 10s linear infinite;animation-play-state:paused}
+body.running:not([data-mode="focus"]) .breath{animation-play-state:running}
+@keyframes breathGuide{0%{transform:scale(.66);animation-timing-function:ease-in-out}40%{transform:scale(1);animation-timing-function:ease-in-out}100%{transform:scale(.66)}}
+.cue{display:none;position:absolute;left:0;right:0;bottom:19%;height:1.5em;font-size:13px;letter-spacing:.34em;color:var(--accent);visibility:hidden;pointer-events:none}
+body:not([data-mode="focus"]) .cue{display:block}
+body.running:not([data-mode="focus"]) .cue{visibility:visible}
+.cue span{position:absolute;left:0;right:0;text-align:center;padding-left:.34em;opacity:0;animation:cueIn 10s linear infinite;animation-play-state:paused}
+.cue .co{animation-name:cueOut}
+body.running .cue span{animation-play-state:running}
+@keyframes cueIn{0%,38%{opacity:1}42%,100%{opacity:0}}
+@keyframes cueOut{0%,38%{opacity:0}42%,100%{opacity:1}}
+.tip{display:none;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink)}
+body:not([data-mode="focus"]) .tip{display:block}
+body:not([data-mode="focus"]) .hint{display:none}
+.tip .tk{display:block;font-size:11px;letter-spacing:.28em;color:var(--accent);margin-bottom:6px}
+.tip b{display:block;font-size:15px;font-weight:500}
+.tip .td{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.7;font-weight:300}
+.tip.swap{animation:tipIn .45s ease-out}
+@keyframes tipIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+body[data-style="pixel"] .tip{border:3px solid var(--line);border-radius:0}
+body[data-style="washi"] .tip{border-radius:4px}
+body[data-style="stars"] .tip{background:rgba(255,255,255,.04)}
+@media (orientation:landscape) and (max-height:560px){
+  .tip{grid-area:tip;padding:10px 14px}
+  .tip .td{display:none}
+  body:not([data-mode="focus"]) .app{grid-template-areas:"dial top" "dial tabs" "dial tip" "dial controls" "dial stats";grid-template-rows:auto auto auto 1fr auto;row-gap:14px}
+}
+</style>
+<style>
+/* 底部進度條：青番茄沿著軌道滾向右邊，邊走邊長大、邊轉紅（顏色跟進度環同步）。右側虛線圈是它最後會長成的大小 */
+.grow{width:100%}
+.grow svg{display:block;width:100%;height:auto;overflow:visible}
+.gt,.gf{stroke-width:2;stroke-linecap:round}
+.gt{stroke:var(--line)}
+.gf{stroke:var(--prog)}
+.gg{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
+.tb{fill:var(--prog)}
+.th{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2.2;stroke-linecap:round}
+.tc{fill:color-mix(in srgb,var(--short) 72%,#000)}
+body[data-style="stars"] .tb{filter:drop-shadow(0 0 5px var(--prog))}
+body:not([data-mode="focus"]) .grow{display:none}
+.hint{display:none}
+@media (min-width:900px) and (min-height:600px){
+  .dial{--d:clamp(240px,calc(100vh - 540px),540px)}
+  body:not([data-mode="focus"]) .dial{--d:clamp(240px,calc(100vh - 565px),520px)}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .grow{grid-area:bar}
+  body[data-mode="focus"] .app{grid-template-areas:"dial top" "dial tabs" "dial controls" "dial stats" "dial bar";grid-template-rows:auto auto 1fr auto auto}
+}
+@media (orientation:landscape) and (max-height:380px){.grow{display:none}}
+</style>
+<style>
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
+.pill{padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);transition:color .2s,border-color .2s}
+.pill[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:500}
+body[data-style="pixel"] .pill{border-radius:0;border-width:3px}
+.grow:not([data-v="tomato"]) .gg{display:none}
+</style>
+<style>
+/* 時鐘的共用元素：指針式錶盤、數位時間 */
+.aclock{display:none;width:42px;height:42px;flex:none}
+body[data-clock="analog"] .aclock{display:block}
+.ac-face{fill:none;stroke:var(--line);stroke-width:1.2}
+.ac-t{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-linecap:round}
+.ac-h,.ac-m,.ac-s{stroke-linecap:round}
+.ac-h{stroke:var(--ink);stroke-width:2}
+.ac-m{stroke:var(--ink);stroke-width:1.4}
+.ac-s{stroke:var(--accent);stroke-width:.8}
+.ac-dot{fill:var(--ink)}
+.dclock{display:none;margin-left:10px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.1em;font-size:13px}
+body[data-clock="digital"] .dclock{display:inline}
+</style>
+<style>
+/* 最頂端的「番茄鐘｜時鐘」切換，以及時鐘畫面 */
+.top{align-items:center}
+.top .bare,.top .fs{margin-top:0}
+.views{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.vtab{padding:8px 18px;border-radius:999px;font-size:14px;letter-spacing:.12em;color:var(--muted);transition:background .25s,color .25s}
+.vtab[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:500}
+body[data-style="pixel"] .views,body[data-style="pixel"] .vtab{border-radius:0}
+body[data-style="pixel"] .views{border-width:3px}
+body[data-view="clock"] .app{display:flex;flex-direction:column}
+body[data-view="clock"] .app>:not(.top):not(.cv){display:none!important}
+.cv{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+body[data-view="clock"] .cv{display:flex}
+.cv .aclock{width:min(76vw,340px);height:auto;aspect-ratio:1}
+.cv .dclock{margin:0;font-size:clamp(52px,17vw,100px);font-weight:200;letter-spacing:.01em;line-height:1}
+body[data-clock="digital"] .cv .dclock{display:block}
+.cdate{font-size:15px;letter-spacing:.24em;color:var(--muted);font-weight:300}
+.wx{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-6px}
+.wx[hidden]{display:none}
+.wx b{font-weight:300;font-size:22px;letter-spacing:.12em;color:var(--ink)}
+.wx span{font-size:13px;letter-spacing:.14em;color:var(--muted)}
+.wx small{font-size:11px;letter-spacing:.18em;color:var(--muted);opacity:.7}
+.ac-face{stroke-width:.35}
+.ac-t{stroke-width:.5}
+.ac-mt{fill:none;stroke:var(--line);stroke-width:.25;stroke-linecap:round}
+.ac-h{stroke-width:1.1}
+.ac-m{stroke-width:.7}
+.ac-s{stroke-width:.28}
+body[data-secs="off"] .ac-s{display:none}
+.cchip{display:none;align-items:center;gap:10px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;letter-spacing:.08em;color:var(--ink)}
+body.active .cchip{display:inline-flex}
+.cchip i{display:block;width:7px;height:7px;border-radius:50%;background:var(--prog,var(--accent))}
+.cchip b{font-family:var(--num);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--prog,var(--accent))}
+body.running .cchip i{animation:cdot 1.6s ease-in-out infinite}
+@keyframes cdot{50%{opacity:.25}}
+body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
+@media (orientation:landscape) and (max-height:560px){
+  body[data-view="clock"] .app{gap:14px}
+  .cv{gap:14px}
+  .cv .aclock{width:min(calc(100dvh - 210px),230px)}
+  .cv .dclock{font-size:clamp(44px,13vw,88px)}
+}
+@media (min-width:900px) and (min-height:600px){
+  .cv .aclock{width:min(calc(100vh - 300px),520px)}
+  .cv .dclock{font-size:clamp(80px,16vh,190px)}
+  .cdate{font-size:18px}
+}
+</style>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-label="設定" aria-hidden="true">
+  <div class="sh"><h2>設定</h2><button class="done" id="doneBtn">完成</button></div>
+
+  <div class="grp">時間長度</div>
+  <div class="row"><span>專注</span><div class="step"><button data-k="focus" data-d="-1" aria-label="專注減一分鐘">−</button><output id="o-focus">25 分</output><button data-k="focus" data-d="1" aria-label="專注加一分鐘">+</button></div></div>
+  <div class="row"><span>短休息</span><div class="step"><button data-k="short" data-d="-1" aria-label="短休息減一分鐘">−</button><output id="o-short">5 分</output><button data-k="short" data-d="1" aria-label="短休息加一分鐘">+</button></div></div>
+  <div class="row"><span>長休息</span><div class="step"><button data-k="long" data-d="-1" aria-label="長休息減一分鐘">−</button><output id="o-long">15 分</output><button data-k="long" data-d="1" aria-label="長休息加一分鐘">+</button></div></div>
+
+  <div class="grp">行為</div>
+  <div class="row"><span>提示音<small class="note">預設關閉，適合圖書館</small></span><button class="sw" id="sw-sound" role="switch" aria-checked="false" aria-label="提示音"></button></div>
+  <div class="row"><span>震動<small class="note">iPhone 的瀏覽器通常不支援</small></span><button class="sw" id="sw-vibe" role="switch" aria-checked="true" aria-label="震動"></button></div>
+  <div class="row"><span>自動開始下一階段</span><button class="sw" id="sw-auto" role="switch" aria-checked="false" aria-label="自動開始下一階段"></button></div>
+  <div class="row"><span>計時時保持螢幕亮起<small class="note" id="wakeNote">開始計時後生效</small></span><button class="sw" id="sw-wake" role="switch" aria-checked="true" aria-label="計時時保持螢幕亮起"></button></div>
+  <div class="row"><span>背景隨時段變化<small class="note">早上清亮、傍晚偏暖、夜裡偏藍</small></span><button class="sw" id="sw-sky" role="switch" aria-checked="true" aria-label="背景隨時段變化"></button></div>
+
+  <div class="grp">外觀風格</div>
+  <div class="themes" id="styleSeg" role="group" aria-label="外觀風格">
+    <button class="th" data-s="nordic" aria-pressed="true"><span class="sw8" style="background:linear-gradient(135deg,#f3f3f1 55%,#b4543f 55%)"></span>北歐</button>
+    <button class="th" data-s="washi" aria-pressed="false"><span class="sw8" style="background:linear-gradient(135deg,#ece5d6 55%,#c23b22 55%)"></span>和紙</button>
+    <button class="th" data-s="pixel" aria-pressed="false"><span class="sw8" style="border-radius:4px;background:linear-gradient(135deg,#1a1c2c 55%,#ef7d57 55%)"></span>像素</button>
+    <button class="th" data-s="stars" aria-pressed="false"><span class="sw8" style="background:linear-gradient(135deg,#0a0e24 55%,#9db4ff 55%)"></span>星空</button>
+  </div>
+
+  <div class="grp">時鐘樣式</div>
+  <div class="pills" id="clockSeg" role="group" aria-label="顯示目前時間">
+    <button class="pill" data-c="digital" aria-pressed="true">數位</button>
+    <button class="pill" data-c="analog" aria-pressed="false">指針</button>
+  </div>
+  <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
+  <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
+  <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
+
+  <div class="grp">底部進度條</div>
+  <div class="pills" id="growSeg" role="group" aria-label="底部進度條">
+    <button class="pill" data-g="tomato" aria-pressed="true">青番茄變紅</button>
+    <button class="pill" data-g="butterfly" aria-pressed="false">毛毛蟲變蝴蝶</button>
+    <button class="pill" data-g="flower" aria-pressed="false">種子開花</button>
+    <button class="pill" data-g="snowman" aria-pressed="false">雪球堆雪人</button>
+    <button class="pill" data-g="moon" aria-pressed="false">月牙變滿月</button>
+  </div>
+
+  <div class="grp" id="themeGrp">螢幕主題</div>
+  <div class="themes" id="themeSeg" role="group" aria-label="螢幕主題">
+    <button class="th" data-t="auto" aria-pressed="true"><span class="sw8" style="background:linear-gradient(135deg,#f3f3f1 50%,#1d1f21 50%)"></span>系統</button>
+    <button class="th" data-t="light" aria-pressed="false"><span class="sw8" style="background:#f3f3f1"></span>淺色</button>
+    <button class="th" data-t="dark" aria-pressed="false"><span class="sw8" style="background:#1d1f21"></span>深色</button>
+    <button class="th" data-t="black" aria-pressed="false"><span class="sw8" style="background:#000"></span>純黑</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto"};
+  var STATE={focus:"專注中",short:"短休息",long:"長休息"};
+  var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
+  var IDX={focus:0,short:1,long:2};
+  var cfg=Object.assign({},DEF), origTheme=document.documentElement.getAttribute("data-theme");
+  var mode="focus", running=false, endAt=0, remain=0, cycle=0, today=0, timer=null, actx=null, wl=null, lastTick=-1;
+  var R=92, CIRC=2*Math.PI*R;
+  function $(id){return document.getElementById(id)}
+
+  var segs="";for(var s=0;s<4;s++)segs+='<span class="seg"></span>';$("segs").innerHTML=segs;
+  var d=new Date();$("today").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 週"+"日一二三四五六".charAt(d.getDay());
+
+  function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function load(){try{
+    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
+    var t=JSON.parse(localStorage.getItem("pomo-today")||"null"); if(t&&t.day===dayKey()){today=t.n;cycle=t.c||0}
+  }catch(e){}}
+  function save(){try{
+    localStorage.setItem("pomo-cfg",JSON.stringify(cfg));
+    localStorage.setItem("pomo-today",JSON.stringify({day:dayKey(),n:today,c:cycle}));
+  }catch(e){}}
+  function total(){return cfg[mode]*60}
+  function pad(n){return (n<10?"0":"")+n}
+
+  function render(){
+    var sec=Math.max(0,running?(endAt-Date.now())/1000:remain), c=Math.ceil(sec);
+    var txt=pad(Math.floor(c/60))+":"+pad(c%60);
+    setTime(txt);$("cchipT").textContent=txt;
+    document.title=(running?txt+" · ":"")+"番茄鐘";
+    var frac=Math.min(1,sec/total());
+    $("arc").style.strokeDasharray=CIRC; $("arc").style.strokeDashoffset=CIRC*(1-frac);
+    $("knob").setAttribute("transform","rotate("+(frac*360)+" 100 100)");
+    if(mode==="focus")document.body.style.setProperty("--prog",progColor(1-frac));else document.body.style.removeProperty("--prog");
+    var sp=running&&mode==="focus"&&sec>0&&sec<=60&&total()>=120;
+    document.body.classList.toggle("sprint",sp);
+    document.body.classList.toggle("final",sp&&sec<=10);
+    if(mode==="focus"){
+      var el2=1-frac,gx=24+264*el2;drawGrow(el2);
+
+      $("gf").setAttribute("x2",gx.toFixed(1));
+      $("grow").setAttribute("aria-valuenow",Math.round(el2*100));
+    }
+    document.body.dataset.mode=mode;document.body.dataset.style=cfg.style||"nordic";document.body.dataset.clock=cfg.clock==="analog"?"analog":"digital";document.body.dataset.secs=cfg.secs?"on":"off";document.body.dataset.view=cfg.view==="clock"?"clock":"timer";
+    document.querySelectorAll(".vtab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===(cfg.view==="clock"?"clock":"timer")?"true":"false")});
+    if(mode!==shownMode){shownMode=mode;if(mode!=="focus")newTip(mode)}
+    $("ind").style.transform="translateX("+IDX[mode]*100+"%)";
+    document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.mode===mode?"true":"false")});
+    var paused=!running&&remain<total();
+    $("state").textContent=running?STATE[mode]:(paused?"已暫停":IDLE[mode]);
+    $("sub").textContent=mode==="focus"?"第 "+(today+1)+" 個番茄":"起來動一動，喝口水";
+    $("startBtn").setAttribute("aria-label",running?"暫停":(paused?"繼續":"開始"));
+    document.body.classList.toggle("active",running||paused);$("cchipS").textContent=running?STATE[mode]:"已暫停";
+    $("playIcon").innerHTML=running?'<rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/>':'<path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z"/>';
+    $("todayCount").textContent=today;
+    document.querySelectorAll(".seg").forEach(function(e,j){e.classList.toggle("on",j<cycle)});
+    ["focus","short","long"].forEach(function(k){$("o-"+k).textContent=cfg[k]+" 分"});
+    $("sw-sound").setAttribute("aria-checked",cfg.sound);
+    $("sw-vibe").setAttribute("aria-checked",cfg.vibe);
+    $("sw-auto").setAttribute("aria-checked",cfg.auto);
+    $("sw-wake").setAttribute("aria-checked",cfg.wake);
+    $("sw-sky").setAttribute("aria-checked",cfg.sky);
+    document.querySelectorAll("#themeSeg .th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===cfg.theme?"true":"false")});
+    document.querySelectorAll("#styleSeg .th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===(cfg.style||"nordic")?"true":"false")});
+    document.querySelectorAll("#growSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g===(cfg.grow||"tomato")?"true":"false")});
+    document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.c===(cfg.clock||"digital")?"true":"false")});
+    $("sw-12h").setAttribute("aria-checked",!!cfg.h12);
+    $("sw-secs").setAttribute("aria-checked",!!cfg.secs);
+    $("sw-wx").setAttribute("aria-checked",cfg.wx!==false);
+  }
+  function setMode(m){stop();mode=m;remain=total();render()}
+  function stop(){running=false;if(timer){clearInterval(timer);timer=null}wakeOff()}
+  function start(){bump();ensureAudio();running=true;lastTick=-1;endAt=Date.now()+remain*1000;timer=setInterval(tick,250);wakeOn();render()}
+  function pause(){bump();remain=Math.max(0,(endAt-Date.now())/1000);stop();render()}
+  function tick(){
+    var left=endAt-Date.now();
+    if(left<=0){finish();return}
+    var c=Math.ceil(left/1000);
+    if(mode==="focus"&&total()>=120&&c<=10&&c!==lastTick){lastTick=c;countdownTick(c)}
+    render();
+  }
+  function finish(){
+    stop();alarm();celebrate();
+    if(mode==="focus"){today++;cycle++;if(cycle>=4){mode="long";cycle=0}else mode="short"}else mode="focus";
+    save();remain=total();render();if(cfg.auto)start();
+  }
+  function skip(){stop();mode=mode==="focus"?((cycle+1>=4)?"long":"short"):"focus";remain=total();render()}
+
+  function ensureAudio(){try{
+    if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC()}
+    if(actx&&actx.state==="suspended")actx.resume();
+  }catch(e){}}
+  function beep(at,f){var o=actx.createOscillator(),gn=actx.createGain();o.type="sine";o.frequency.value=f;o.connect(gn);gn.connect(actx.destination);
+    var t=actx.currentTime+at;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.35,t+.03);gn.gain.exponentialRampToValueAtTime(.0001,t+.7);o.start(t);o.stop(t+.75)}
+  function alarm(){
+    if(cfg.sound){try{if(actx)chime()}catch(e){}}
+    if(cfg.vibe){try{if(navigator.vibrate)navigator.vibrate(mode==="focus"?[400,120,400,120,900]:[300,150,300])}catch(e){}}}
+
+  function tone(at,f,dur,vol,type){
+    var o=actx.createOscillator(),gn=actx.createGain();o.type=type||"sine";o.frequency.value=f;o.connect(gn);gn.connect(actx.destination);
+    var t=actx.currentTime+at;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.05);
+  }
+  function chime(){
+    if(mode==="focus"){
+      tone(0,196,1.8,.5,"triangle");tone(0,392,1.5,.25);tone(.3,523,1.3,.25);tone(.6,659,1.3,.3);tone(.9,784,1.6,.32);tone(1.2,1047,2.2,.34);
+    }else{tone(0,659,.7,.3);tone(.5,784,.7,.3);tone(1,988,.9,.3)}
+  }
+  function countdownTick(c){
+    if(!cfg.sound&&!cfg.vibe)return;
+    if(cfg.sound){try{if(actx)tone(0,c<=3?1320:880,.09,c<=3?.26:.16,"triangle")}catch(e){}}
+    if(cfg.vibe){try{if(navigator.vibrate)navigator.vibrate(c<=3?60:25)}catch(e){}}
+  }
+  function celebrate(){
+    var fl=$("flash");fl.style.background=mode==="focus"?"var(--focus)":"var(--"+mode+")";
+    fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");
+    if(mode==="focus"){var p=$("pop");p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}
+  }
+  function sm(e,a,b){var t=Math.max(0,Math.min(1,(e-a)/(b-a)));return t*t*(3-2*t)}
+  function f1(n){return n.toFixed(1)}
+  function wxName(c){
+    if(c===0)return"晴";if(c===1)return"大致晴朗";if(c===2)return"多雲時晴";if(c===3)return"陰";
+    if(c===45||c===48)return"有霧";if(c>=51&&c<=57)return"毛毛雨";if(c>=61&&c<=67)return"下雨";
+    if(c>=71&&c<=77)return"下雪";if(c>=80&&c<=82)return"陣雨";if(c===85||c===86)return"陣雪";
+    if(c>=95)return"雷雨";return"";
+  }
+  function showWx(d,label){
+    var el=$("wx");
+    try{
+      var cu=d.current,dl=d.daily;
+      $("wxT").textContent=wxName(cu.weather_code)+" "+Math.round(cu.temperature_2m)+"°";
+      $("wxD").textContent="最高 "+Math.round(dl.temperature_2m_max[0])+"° · 最低 "+Math.round(dl.temperature_2m_min[0])+"° · 降雨機率 "+Math.round(dl.precipitation_probability_max[0]||0)+"%";
+      $("wxL").textContent=label;
+      el.hidden=false;
+    }catch(e){el.hidden=true}
+  }
+  function getPos(cb){
+    var fb=function(){cb(25.04,121.53,"台北（預設位置）")};
+    if(!navigator.geolocation)return fb();
+    navigator.geolocation.getCurrentPosition(function(p){cb(p.coords.latitude,p.coords.longitude,"目前位置")},fb,{timeout:6000,maximumAge:3600000});
+  }
+  function loadWx(){
+    var el=$("wx");
+    if(cfg.wx===false||cfg.view!=="clock"){if(cfg.wx===false)el.hidden=true;return}
+    try{
+      var c=JSON.parse(localStorage.getItem("pomo-wx")||"null");
+      if(c&&Date.now()-c.t<1800000){showWx(c.d,c.l);return}
+    }catch(e){}
+    getPos(function(la,lo,label){
+      fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1")
+      .then(function(r){return r.json()})
+      .then(function(d){
+        showWx(d,label);
+        try{localStorage.setItem("pomo-wx",JSON.stringify({t:Date.now(),d:d,l:label}))}catch(e){}
+      }).catch(function(){el.hidden=true});
+    });
+  }
+  function buildTicks(){
+    var g=$("actk"),NS="http://www.w3.org/2000/svg",html="";
+    for(var i=0;i<60;i++){
+      var a=i/60*2*Math.PI,mj=i%5===0,r1=mj?16.4:17.4,r2=18.4;
+      html+='<line class="'+(mj?"ac-t":"ac-mt")+'" x1="'+(20+r1*Math.sin(a)).toFixed(2)+'" y1="'+(20-r1*Math.cos(a)).toFixed(2)+'" x2="'+(20+r2*Math.sin(a)).toFixed(2)+'" y2="'+(20-r2*Math.cos(a)).toFixed(2)+'"/>';
+    }
+    g.innerHTML=html;
+  }
+  function updateClock(){
+    var d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),c=cfg.clock==="analog"?"analog":"digital";
+    $("today").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 週"+"日一二三四五六".charAt(d.getDay());
+    if(c==="digital"){
+      var t;
+      var ss=cfg.secs?":"+pad(s):"";
+      if(cfg.h12){t=(h<12?"上午":"下午")+" "+(h%12||12)+":"+pad(m)+ss}else t=pad(h)+":"+pad(m)+ss;
+      var el=$("dclock");if(el.textContent!==t)el.textContent=t;
+    }else if(c==="analog"){
+      $("ah").setAttribute("transform","rotate("+((h%12)*30+m*.5)+" 20 20)");
+      $("am").setAttribute("transform","rotate("+(m*6+s*.1)+" 20 20)");
+      $("as").setAttribute("transform","rotate("+(s*6)+" 20 20)");
+    }
+  }
+  // 專注進度顏色：綠 → 黃綠 → 黃 → 琥珀 → 橙 → 紅，相鄰兩段之間逐漸混色
+  var PSTOPS=[[0,[76,175,125]],[.18,[139,195,74]],[.38,[217,178,31]],[.58,[245,166,35]],[.78,[239,108,47]],[1,[224,53,43]]];
+  function progColor(e){
+    var t=Math.pow(Math.max(0,Math.min(1,e)),1.15);
+    for(var i=1;i<PSTOPS.length;i++){
+      if(t<=PSTOPS[i][0]){
+        var a=PSTOPS[i-1],b=PSTOPS[i],u=(t-a[0])/(b[0]-a[0]);
+        return "rgb("+[0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*u)}).join(",")+")";
+      }
+    }
+    return "rgb(224,53,43)";
+  }
+  var GROW={
+    tomato:function(e){
+      var x=24+264*e,s=.4+.6*Math.pow(e,.85);
+      return '<g transform="translate('+f1(x)+' 46) scale('+s.toFixed(3)+')"><circle class="tb" cx="0" cy="-14" r="14"/><path class="th" d="M-8.5 -19 A9 9 0 0 1 -3 -24.5"/><path class="tc" d="M0 -27 L-8 -23 L-5 -30 L-1 -26 L0 -33 L1 -26 L5 -30 L8 -23 Z"/></g>';
+    },
+    butterfly:function(e){
+      var o='',i;
+      if(e<.5){
+        var hx=40+116*(e/.5),y,fill,hy=41-2.8*Math.max(0,Math.sin(e*70));
+        for(i=4;i>=0;i--){
+          y=41-2.8*Math.max(0,Math.sin(e*70-i*.9));
+          fill=i%2?'color-mix(in srgb,var(--prog) 82%,#000)':'var(--prog)';
+          o+='<circle cx="'+f1(hx-i*8.5)+'" cy="'+f1(y)+'" r="'+(i?5:5.6)+'" style="fill:'+fill+'"/>';
+        }
+        o+='<circle cx="'+f1(hx+2)+'" cy="'+f1(hy-1.5)+'" r="1.2" style="fill:#fff"/><circle cx="'+f1(hx+2.3)+'" cy="'+f1(hy-1.5)+'" r=".55" style="fill:#222"/>';
+        o+='<path d="M'+f1(hx+1)+' '+f1(hy-5)+' q2 -5 6 -5" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-linecap:round"/>';
+      }else if(e<.82){
+        var sw=Math.sin(e*55)*5*(1-sm(e,.7,.82)*.6),mp=45+40*sm(e,.6,.82);
+        o+='<line x1="140" y1="7" x2="172" y2="7" style="stroke:var(--muted);stroke-width:2.5;stroke-linecap:round"/>';
+        o+='<g transform="rotate('+f1(sw)+' 156 7)"><line x1="156" y1="7" x2="156" y2="16" style="stroke:var(--muted);stroke-width:1.2"/>';
+        o+='<ellipse cx="156" cy="29" rx="7" ry="13" style="fill:color-mix(in srgb,var(--prog) '+Math.round(mp)+'%,#8a7650)"/>';
+        o+='<path d="M149.5 24 Q156 27 162.5 24 M150 31 Q156 34 162 31" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:1"/></g>';
+      }else{
+        var s3=(e-.82)/.18,bx=156+132*s3,by=29-4*s3-Math.sin(s3*Math.PI)*5,sc=.5+.5*sm(s3,0,.35);
+        var W='<path d="M0 0 C-5 -12 -19 -14 -20 -5 C-20 3 -8 5 0 1 Z"/><path d="M0 1 C-6 2 -15 4 -12 11 C-9 16 -2 10 0 4 Z"/><circle cx="-11" cy="-4" r="2.2" style="fill:#fff;fill-opacity:.5;stroke:none"/>';
+        o+='<g transform="translate('+f1(bx)+' '+f1(by)+') scale('+sc.toFixed(2)+')"><g style="fill:var(--prog);stroke:color-mix(in srgb,var(--prog) 60%,#000);stroke-width:.8;stroke-linejoin:round">'+W+'<g transform="scale(-1 1)">'+W+'</g></g><ellipse cx="0" cy="2" rx="1.6" ry="7" style="fill:#2b2b2b"/><path d="M0 -5 Q-2 -11 -6 -12 M0 -5 Q2 -11 6 -12" style="fill:none;stroke:#2b2b2b;stroke-width:.9;stroke-linecap:round"/></g>';
+      }
+      return o;
+    },
+    flower:function(e){
+      var h=30*sm(e,.1,.7),ty=46-h,o='';
+      if(e<.14)o+='<ellipse cx="160" cy="43" rx="4.5" ry="3" style="fill:#8a6a46"/>';
+      if(e>=.1){
+        o+='<path d="M160 46 C157 '+f1(46-h*.4)+' 163 '+f1(46-h*.7)+' 160 '+f1(ty)+'" style="fill:none;stroke:color-mix(in srgb,var(--short) 85%,#000);stroke-width:2.4;stroke-linecap:round"/>';
+        var l1=sm(e,.25,.5),l2=sm(e,.4,.65),y1=46-h*.38,y2=46-h*.62;
+        o+='<ellipse cx="'+f1(160-7*l1)+'" cy="'+f1(y1)+'" rx="'+f1(7*l1)+'" ry="'+f1(3*l1)+'" transform="rotate(-25 160 '+f1(y1)+')" style="fill:var(--short)"/>';
+        o+='<ellipse cx="'+f1(160+7*l2)+'" cy="'+f1(y2)+'" rx="'+f1(7*l2)+'" ry="'+f1(3*l2)+'" transform="rotate(25 160 '+f1(y2)+')" style="fill:var(--short)"/>';
+        var bl=sm(e,.72,1);
+        if(e>=.62&&e<.74)o+='<circle cx="160" cy="'+f1(ty-2)+'" r="'+f1(2+3*sm(e,.62,.74))+'" style="fill:var(--prog)"/>';
+        if(bl>0){
+          o+='<g transform="translate(160 '+f1(ty)+')">';
+          for(var k=0;k<6;k++)o+='<ellipse cx="0" cy="'+f1(-6.5*bl)+'" rx="'+f1(3.6*bl)+'" ry="'+f1(6.5*bl)+'" transform="rotate('+k*60+')" style="fill:var(--prog);fill-opacity:.92"/>';
+          o+='<circle r="'+f1(3.2*bl)+'" style="fill:#f0c24b"/></g>';
+        }
+      }
+      return o;
+    },
+    snowman:function(e){
+      var a=Math.min(1,e/.55),bx=24+264*a,r1=3.5+6.5*a,o='';
+      var S='style="fill:#f6f8fb;stroke:var(--muted);stroke-width:.8"';
+      o+='<circle cx="'+f1(bx)+'" cy="'+f1(46-r1)+'" r="'+f1(r1)+'" '+S+'/>';
+      var r2=7.2*sm(e,.55,.8),r3=5*sm(e,.8,.95);
+      if(r2>.3){
+        var c2=46-2*r1-r2+2.5;
+        o+='<circle cx="'+f1(bx)+'" cy="'+f1(c2)+'" r="'+f1(r2)+'" '+S+'/>';
+        if(r3>.3){
+          var c3=c2-r2-r3+2;
+          o+='<circle cx="'+f1(bx)+'" cy="'+f1(c3)+'" r="'+f1(r3)+'" '+S+'/>';
+          if(e>.9){
+            o+='<circle cx="'+f1(bx-1.9)+'" cy="'+f1(c3-1)+'" r=".8" style="fill:#333"/><circle cx="'+f1(bx+1.9)+'" cy="'+f1(c3-1)+'" r=".8" style="fill:#333"/>';
+            o+='<path d="M'+f1(bx)+' '+f1(c3+.6)+' l4 .8 -4 .8 z" style="fill:#f08a2c"/>';
+            o+='<rect x="'+f1(bx-r3-.5)+'" y="'+f1(c3+r3-1.6)+'" width="'+f1(2*r3+1)+'" height="3" rx="1.5" style="fill:var(--prog)"/>';
+          }
+          if(e>.95){
+            o+='<rect x="'+f1(bx-3.6)+'" y="'+f1(c3-r3-4)+'" width="7.2" height="5" rx="1" style="fill:#333"/><rect x="'+f1(bx-5.8)+'" y="'+f1(c3-r3+.2)+'" width="11.6" height="1.8" rx=".9" style="fill:#333"/>';
+          }
+        }
+      }
+      return o;
+    },
+    moon:function(e){
+      var x=24+264*e,y=30-5*Math.sin(Math.PI*e),dx=5+25*e;
+      return '<g transform="translate('+f1(x)+' '+f1(y)+')"><defs><mask id="mmk" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40"><rect x="-20" y="-20" width="40" height="40" fill="#fff"/><circle cx="'+f1(dx)+'" cy="-1.5" r="13" fill="#000"/></mask></defs><circle r="'+f1(16+3*e)+'" style="fill:#ebcb6a;fill-opacity:'+(.06+.1*e).toFixed(2)+'"/><circle r="13" style="fill:#ebcb6a" mask="url(#mmk)"/></g>';
+    }
+  };
+  var growKey="";
+  function drawGrow(e){
+    var v=cfg.grow||"tomato";if(!GROW[v])v="tomato";
+    var key=v+":"+Math.round(e*1500);
+    if(key===growKey)return;growKey=key;
+    var g=$("tm");if(g.hasAttribute("transform"))g.removeAttribute("transform");
+    $("grow").setAttribute("data-v",v);
+    g.innerHTML=GROW[v](e);
+  }
+  var TIPS={
+    short:[
+      ["看遠方 20 秒","望向窗外或房間最遠的地方，讓盯著近處的眼睛休息一下。"],
+      ["喝口水","慢慢喝幾口，順便讓手離開鍵盤或書本。"],
+      ["轉轉肩膀","肩膀往後畫圈 5 次，再往前畫圈 5 次。"],
+      ["伸展手腕","手臂向前伸直，手掌朝上再朝下，輕輕往回拉各 10 秒。"],
+      ["眨眨眼","用力閉眼再放鬆，重複 5 次，讓眼睛重新濕潤。"],
+      ["慢慢轉動脖子","低頭、左右轉，動作放慢，不要用力甩。"],
+      ["放鬆下巴","上下牙齒分開，舌頭放下，臉部肌肉放鬆。"],
+      ["坐直再放鬆","背靠椅背，雙腳踩穩地面，肩膀往下沉。"],
+      ["深呼吸三次","跟著圓圈吸氣、吐氣，把注意力帶回身體。"]
+    ],
+    long:[
+      ["起來走一走","離開座位走個幾分鐘，讓腿活動一下。"],
+      ["去喝水、上廁所","把需要的事情一次處理掉，回來才不會被打斷。"],
+      ["伸展大腿與小腿","扶著桌子站穩，輕輕伸展腿部各 20 秒。"],
+      ["看窗外","到有窗的地方看看遠處的景色，讓腦袋放空。"],
+      ["整理一下桌面","收掉用完的紙張和杯子，下一輪會更清爽。"],
+      ["吃點小點心","補充一點水果或堅果，不要讓肚子餓影響專注。"],
+      ["站著伸個懶腰","雙手高舉往上伸展，慢慢吐氣放下。"]
+    ]
+  };
+  var lastTip=-1, shownMode=null;
+  function newTip(m){
+    var L=TIPS[m]||TIPS.short,i;
+    do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&i===lastTip);
+    lastTip=i;
+    $("tipT").textContent=L[i][0];$("tipD").textContent=L[i][1];
+    var el=$("tip");el.classList.remove("swap");void el.offsetWidth;el.classList.add("swap");
+  }
+  var dgs=[0,1,2,3].map(function(i){return $("d"+i)});
+  function setTime(txt){
+    var s=txt.replace(":","");
+    for(var i=0;i<4;i++){
+      var ch=s.charAt(i),el=dgs[i];
+      if(el._c===ch)continue;
+      el._c=ch;
+      el.textContent=ch;
+    }
+  }
+  function bump(){var b=$("startBtn");b.classList.remove("bounce");void b.offsetWidth;b.classList.add("bounce")}
+  var SKY=[[0,"#2c3a78"],[5,"#3d4a8a"],[7,"#cfe6ff"],[10,"#e6f3ff"],[13,"#fff3cf"],[16,"#ffd98a"],[18,"#ff9d6b"],[19.5,"#c47fa8"],[21.5,"#5b5ba8"],[24,"#2c3a78"]];
+  function hex(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+  function skyColor(){
+    var d=new Date(),h=d.getHours()+d.getMinutes()/60;
+    for(var i=1;i<SKY.length;i++){
+      if(h<=SKY[i][0]){
+        var a=SKY[i-1],b=SKY[i],t=(h-a[0])/(b[0]-a[0]),ca=hex(a[1]),cb=hex(b[1]);
+        return "rgb("+ca.map(function(v,k){return Math.round(v+(cb[k]-v)*t)}).join(",")+")";
+      }
+    }
+    return SKY[0][1];
+  }
+  function updateSky(){
+    var r=document.documentElement,a=36;
+    try{
+      var m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
+      if(m){var lum=(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;a=lum<0.35?24:38}
+    }catch(e){}
+    r.style.setProperty("--sky",skyColor());
+    r.style.setProperty("--sky-a",cfg.sky?a+"%":"0%");
+  }
+  function wakeNote(t){$("wakeNote").textContent=t}
+  function wakeOn(){
+    if(!cfg.wake||!running||wl)return;
+    try{
+      if(!navigator.wakeLock){wakeNote("這個瀏覽器不支援，請改調手機的自動鎖定時間");return}
+      navigator.wakeLock.request("screen").then(function(l){wl=l;wakeNote("目前保持亮屏中");l.addEventListener("release",function(){wl=null})})
+      .catch(function(){wakeNote("被系統或瀏覽器擋下，請改調手機的自動鎖定時間")});
+    }catch(e){wakeNote("無法啟用，請改調手機的自動鎖定時間")}
+  }
+  function wakeOff(){try{if(wl)wl.release()}catch(e){}wl=null;wakeNote(cfg.wake?"開始計時後生效":"已關閉")}
+  function applyTheme(){var r=document.documentElement;
+    if(cfg.theme==="auto"){if(origTheme===null)r.removeAttribute("data-theme");else r.setAttribute("data-theme",origTheme)}
+    else r.setAttribute("data-theme",cfg.theme)}
+
+  function sheet(open){$("sheet").classList.toggle("open",open);$("scrim").classList.toggle("open",open);
+    $("sheet").setAttribute("aria-hidden",!open);$("settingsBtn").setAttribute("aria-expanded",open);
+    if(open)$("doneBtn").focus()}
+
+  $("startBtn").addEventListener("click",function(){running?pause():start()});
+  $("resetBtn").addEventListener("click",function(){stop();remain=total();render()});
+  $("skipBtn").addEventListener("click",skip);
+  document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){setMode(t.dataset.mode)})});
+  $("settingsBtn").addEventListener("click",function(){sheet(true)});
+  $("doneBtn").addEventListener("click",function(){sheet(false)});
+  $("scrim").addEventListener("click",function(){sheet(false)});
+
+  // 全螢幕：電腦（滑鼠）一律顯示按鈕；如果環境不允許，按下後會提示改用 F11
+  var fsBtn=$("fsBtn"), rootEl=document.documentElement;
+  var fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  var fineMouse=false;try{fineMouse=window.matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){}
+  function inFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+  function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("show")},3600)}
+  function fsFail(){toast("這個頁面不允許全螢幕，請按 F11 讓整個瀏覽器全螢幕")}
+  function fsIcon(){
+    var f=inFS();document.body.classList.toggle("is-fs",f);
+    fsBtn.setAttribute("aria-label",f?"離開全螢幕":"全螢幕");
+    $("fsIcon").innerHTML=f?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  }
+  function toggleFS(){
+    try{
+      if(inFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+      else{
+        var rq=rootEl.requestFullscreen||rootEl.webkitRequestFullscreen;
+        if(!rq){fsFail();return}
+        var p=rq.call(rootEl);if(p&&p.catch)p.catch(fsFail);
+      }
+    }catch(e){fsFail()}
+  }
+  if(fsOK||fineMouse){
+    fsBtn.hidden=false;fsBtn.addEventListener("click",function(){toggleFS();fsBtn.blur()});
+    document.addEventListener("fullscreenchange",fsIcon);document.addEventListener("webkitfullscreenchange",fsIcon);
+  }
+  // 空白鍵在按鈕上放開時會觸發「點擊」，這裡擋掉，避免誤觸目前的焦點按鈕（例如剛按過的全螢幕鈕）
+  document.addEventListener("keyup",function(e){
+    if(e.key===" "&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$("sheet").classList.contains("open"))e.preventDefault();
+  });
+  // 鍵盤捷徑：F = 全螢幕，空白鍵 = 開始／暫停
+  document.addEventListener("keydown",function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey||$("sheet").classList.contains("open"))return;
+    if((e.key==="f"||e.key==="F")&&!fsBtn.hidden){e.preventDefault();toggleFS()}
+    else if(e.key===" "){e.preventDefault();if(!e.repeat){running?pause():start()}}
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")sheet(false)});
+  document.querySelectorAll(".step button").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.k,lim={focus:[1,90],short:[1,30],long:[1,60]}[k];
+    cfg[k]=Math.min(lim[1],Math.max(lim[0],cfg[k]+parseInt(b.dataset.d,10)));
+    if(k===mode&&!running)remain=total();save();render()})});
+  $("sw-sound").addEventListener("click",function(){cfg.sound=!cfg.sound;if(cfg.sound)ensureAudio();save();render()});
+  $("sw-vibe").addEventListener("click",function(){cfg.vibe=!cfg.vibe;save();render();try{if(cfg.vibe&&navigator.vibrate)navigator.vibrate(40)}catch(e){}});
+  $("sw-auto").addEventListener("click",function(){cfg.auto=!cfg.auto;save();render()});
+  $("sw-wake").addEventListener("click",function(){cfg.wake=!cfg.wake;save();if(cfg.wake&&running)wakeOn();else wakeOff();render()});
+  $("sw-sky").addEventListener("click",function(){cfg.sky=!cfg.sky;save();updateSky();render()});
+  $("tip").addEventListener("click",function(){newTip(mode);this.blur()});
+  document.querySelectorAll("#growSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.grow=b.dataset.g;growKey="";save();render()})});
+  document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.clock=b.dataset.c;save();render();updateClock()})});
+  $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
+  $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
+  $("sw-wx").addEventListener("click",function(){cfg.wx=(cfg.wx===false);save();render();loadWx()});
+  document.querySelectorAll(".vtab").forEach(function(b){b.addEventListener("click",function(){cfg.view=b.dataset.view;save();render();updateClock();loadWx()})});
+  $("cchip").addEventListener("click",function(){cfg.view="timer";save();render()});
+  document.querySelectorAll("#themeSeg .th").forEach(function(b){b.addEventListener("click",function(){cfg.theme=b.dataset.t;save();applyTheme();render();updateSky()})});
+  document.querySelectorAll("#styleSeg .th").forEach(function(b){b.addEventListener("click",function(){cfg.style=b.dataset.s;save();render();updateSky()})});
+  document.addEventListener("visibilitychange",function(){if(running){tick();if(document.visibilityState==="visible"&&!wl)wakeOn()}});
+
+  load();applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
+})();
+</script>
+</body>
+</html>
