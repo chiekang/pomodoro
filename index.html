@@ -73,9 +73,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
       <circle class="ac-dot" cx="20" cy="20" r=".9"/>
     </svg>
     <div class="dclock" id="dclock"></div>
-    <div class="cdate"><span id="today">POMODORO</span></div>
-    <div class="wx" id="wx" hidden><b id="wxT"></b><span id="wxD"></span><small id="wxL"></small></div>
-    <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
+    <div class="cinfo">
+      <div class="cdate"><span id="today">POMODORO</span></div>
+      <div class="lunar" id="lunar" hidden></div>
+      <div class="wx" id="wx" hidden><b id="wxT"></b><span id="wxD"></span><span id="wxS"></span><span class="rain" id="wxR"></span><small id="wxL"></small></div>
+      <div class="csum" id="csum"></div>
+      <button class="pill" id="openAl">鬧鐘與倒數日</button>
+      <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
+    </div>
   </section>
 
   <div class="tabs" role="tablist" aria-label="模式">
@@ -434,7 +439,70 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   .cdate{font-size:18px}
 }
 </style>
+<style>
+/* 時鐘畫面的資訊區：農曆、天氣、鬧鐘與倒數日；整點提醒；鬧鐘響鈴畫面 */
+.cinfo{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lunar{font-size:13px;letter-spacing:.14em;color:var(--muted);line-height:1.8}
+.lunar[hidden]{display:none}
+.lunar b{color:var(--accent);font-weight:500}
+.lunar .lt{font-size:12px;opacity:.85}
+.wx .rain{letter-spacing:.1em}
+.wx .rain.hot{color:var(--long)}
+.csum{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);letter-spacing:.1em;line-height:1.7}
+.csum:empty{display:none}
+.csum b{color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
+.addbox{padding:12px 0 4px;display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;gap:8px}
+.inp{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.inp:focus{outline:none;border-color:var(--ink)}
+.wds{display:flex;gap:6px}
+.wd{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted);text-align:center}
+.wd[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:500}
+.addbox .pill{align-self:flex-start}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li .main{flex:1;min-width:0}
+.li .big2{font-family:var(--num);font-weight:300;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.li .name2{font-size:16px;font-weight:300}
+.li .meta{font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li.off .big2{color:var(--muted)}
+.del{font-size:12px;color:var(--muted);padding:6px 4px}
+.del:hover{color:var(--ink)}
+.empty{font-size:13px;color:var(--muted);padding:10px 0;font-weight:300}
+.ring{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);animation:ringFlash 1.4s ease-in-out infinite alternate}
+.ring[hidden]{display:none}
+@keyframes ringFlash{from{background:var(--bg)}to{background:color-mix(in srgb,var(--accent) 22%,var(--bg))}}
+.ring-in{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:24px}
+.ring-k{font-size:13px;letter-spacing:.4em;color:var(--accent);padding-left:.4em}
+.ring-t{font-family:var(--num);font-weight:200;font-size:clamp(72px,24vw,150px);line-height:1}
+.ring-l{font-size:16px;color:var(--muted);letter-spacing:.14em}
+.ring-b{display:flex;gap:12px;margin-top:14px}
+.ring-b .pill{padding:14px 26px;font-size:16px}
+.ring-b .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hpulse{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 6px color-mix(in srgb,var(--accent) 38%,transparent)}
+.hpulse.go{animation:hpulse 3.2s ease-in-out}
+@keyframes hpulse{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes tickLit{0%{stroke:var(--muted);stroke-width:.5}35%{stroke:var(--accent);stroke-width:1.6}100%{stroke:var(--muted);stroke-width:.5}}
+.dclock.hpop{animation:dpop 1.6s ease-out}
+@keyframes dpop{0%{transform:scale(1)}30%{transform:scale(1.06);color:var(--accent)}100%{transform:scale(1)}}
+body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;border-width:3px}
+@media (orientation:landscape) and (max-height:560px){
+  .cv{flex-direction:row;gap:clamp(24px,6vw,56px)}
+  .cv .aclock{width:min(calc(100dvh - 130px),300px)}
+  .cv .dclock{font-size:clamp(44px,10vw,84px)}
+  .cinfo{align-items:flex-start;text-align:left;gap:8px}
+  .wx{align-items:flex-start}
+}
+@media (orientation:landscape) and (max-height:380px){
+  .lunar .lt,.csum,#openAl{display:none}
+}
+@media (min-width:900px) and (min-height:600px){
+  .cv{gap:16px}
+  .cv .aclock{width:clamp(220px,calc(100vh - 500px),520px)}
+  .cv .dclock{font-size:clamp(64px,13vh,160px)}
+}
+</style>
 <div class="sky" id="sky" aria-hidden="true"></div>
+<div class="hpulse" id="hpulse" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" aria-label="設定" aria-hidden="true">
@@ -468,6 +536,9 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
   <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
+  <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
+  <div class="row"><span>整點輕提醒<small class="note">整點時畫面邊緣柔和發光一下，不出聲</small></span><button class="sw" id="sw-hourly" role="switch" aria-checked="true" aria-label="整點輕提醒"></button></div>
+  <div class="row"><span>整點報時動畫<small class="note">時鐘畫面整點時，指針式依小時數逐格亮起，數位式跳動一下</small></span><button class="sw" id="sw-hanim" role="switch" aria-checked="true" aria-label="整點報時動畫"></button></div>
 
   <div class="grp">底部進度條</div>
   <div class="pills" id="growSeg" role="group" aria-label="底部進度條">
@@ -487,9 +558,41 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   </div>
 </section>
 
+<section class="sheet" id="sheet2" aria-label="鬧鐘與倒數日" aria-hidden="true">
+  <div class="sh"><h2>鬧鐘與倒數日</h2><button class="done" id="done2">完成</button></div>
+
+  <div class="grp">鬧鐘</div>
+  <div id="alList"></div>
+  <div class="addbox">
+    <div class="frow"><input class="inp" type="time" id="alTime" value="07:00" aria-label="鬧鐘時間"><input class="inp" type="text" id="alLabel" placeholder="名稱（選填）" maxlength="16" aria-label="鬧鐘名稱"></div>
+    <div class="wds" id="alDays" role="group" aria-label="重複的星期">
+      <button class="wd" data-d="1" aria-pressed="false">一</button><button class="wd" data-d="2" aria-pressed="false">二</button><button class="wd" data-d="3" aria-pressed="false">三</button><button class="wd" data-d="4" aria-pressed="false">四</button><button class="wd" data-d="5" aria-pressed="false">五</button><button class="wd" data-d="6" aria-pressed="false">六</button><button class="wd" data-d="0" aria-pressed="false">日</button>
+    </div>
+    <div class="note">沒有選星期＝只響一次</div>
+    <button class="pill" id="alAdd">新增鬧鐘</button>
+  </div>
+  <div class="row"><span>鬧鐘響鈴<small class="note">關閉時只用畫面閃爍與震動</small></span><button class="sw" id="sw-alsound" role="switch" aria-checked="true" aria-label="鬧鐘響鈴"></button></div>
+  <div class="note">鬧鐘只在這個頁面開著時才會響，不能取代手機內建的鬧鐘。</div>
+
+  <div class="grp">倒數日</div>
+  <div id="cdList"></div>
+  <div class="addbox">
+    <div class="frow"><input class="inp" type="text" id="cdName" placeholder="名稱，例如：美西旅遊" maxlength="16" aria-label="倒數日名稱"><input class="inp" type="date" id="cdDate" aria-label="倒數日日期"></div>
+    <button class="pill" id="cdAdd">新增倒數日</button>
+  </div>
+</section>
+<div class="ring" id="ring" hidden role="alertdialog" aria-label="鬧鐘">
+  <div class="ring-in">
+    <div class="ring-k">鬧鐘</div>
+    <div class="ring-t" id="ringT">07:00</div>
+    <div class="ring-l" id="ringL"></div>
+    <div class="ring-b"><button class="pill" id="ringSnz">貪睡 5 分鐘</button><button class="pill on" id="ringOff">關閉</button></div>
+  </div>
+</div>
+
 <script>
 (function(){
-  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto"};
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true};
   var STATE={focus:"專注中",short:"短休息",long:"長休息"};
   var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
   var IDX={focus:0,short:1,long:2};
@@ -557,6 +660,10 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
     $("sw-12h").setAttribute("aria-checked",!!cfg.h12);
     $("sw-secs").setAttribute("aria-checked",!!cfg.secs);
     $("sw-wx").setAttribute("aria-checked",cfg.wx!==false);
+    $("sw-lunar").setAttribute("aria-checked",cfg.lunar!==false);
+    $("sw-hourly").setAttribute("aria-checked",cfg.hourly!==false);
+    $("sw-hanim").setAttribute("aria-checked",cfg.hanim!==false);
+    $("sw-alsound").setAttribute("aria-checked",cfg.alsound!==false);
   }
   function setMode(m){stop();mode=m;remain=total();render()}
   function stop(){running=false;if(timer){clearInterval(timer);timer=null}wakeOff()}
@@ -619,7 +726,7 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
       var cu=d.current,dl=d.daily;
       $("wxT").textContent=wxName(cu.weather_code)+" "+Math.round(cu.temperature_2m)+"°";
       $("wxD").textContent="最高 "+Math.round(dl.temperature_2m_max[0])+"° · 最低 "+Math.round(dl.temperature_2m_min[0])+"° · 降雨機率 "+Math.round(dl.precipitation_probability_max[0]||0)+"%";
-      $("wxL").textContent=label;
+      $("wxL").textContent=label;fillWx2(d);
       el.hidden=false;
     }catch(e){el.hidden=true}
   }
@@ -632,17 +739,280 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
     var el=$("wx");
     if(cfg.wx===false||cfg.view!=="clock"){if(cfg.wx===false)el.hidden=true;return}
     try{
-      var c=JSON.parse(localStorage.getItem("pomo-wx")||"null");
+      var c=JSON.parse(localStorage.getItem("pomo-wx2")||"null");
       if(c&&Date.now()-c.t<1800000){showWx(c.d,c.l);return}
     }catch(e){}
     getPos(function(la,lo,label){
-      fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1")
+      fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&hourly=precipitation_probability,precipitation&forecast_hours=7&timezone=auto&forecast_days=1")
       .then(function(r){return r.json()})
       .then(function(d){
         showWx(d,label);
-        try{localStorage.setItem("pomo-wx",JSON.stringify({t:Date.now(),d:d,l:label}))}catch(e){}
+        try{localStorage.setItem("pomo-wx2",JSON.stringify({t:Date.now(),d:d,l:label}))}catch(e){}
       }).catch(function(){el.hidden=true});
     });
+  }
+  function anySheet(){return $("sheet").classList.contains("open")||$("sheet2").classList.contains("open")||!$("ring").hidden}
+  function sheet2(open){
+    $("sheet2").classList.toggle("open",open);
+    $("scrim").classList.toggle("open",open||$("sheet").classList.contains("open"));
+    $("sheet2").setAttribute("aria-hidden",!open);
+    if(open)$("done2").focus();
+  }
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  var WDN="日一二三四五六";
+
+  // ===== 農曆、節氣、節日 =====
+  // 農曆月份起始日（初一）採用香港天文台／中央氣象署的官方日曆（2026–2028；負數表示閏月）。
+  // 表以外的日期改用瀏覽器內建的農曆算法。
+  var LMN="正二三四五六七八九十冬臘";
+  var LTAB=[["2026-01-19",12],["2026-02-17",1],["2026-03-19",2],["2026-04-17",3],["2026-05-17",4],["2026-06-15",5],["2026-07-14",6],["2026-08-13",7],["2026-09-11",8],["2026-10-10",9],["2026-11-09",10],["2026-12-09",11],["2027-01-08",12],["2027-02-06",1],["2027-03-08",2],["2027-04-07",3],["2027-05-06",4],["2027-06-05",5],["2027-07-04",6],["2027-08-02",7],["2027-09-01",8],["2027-09-30",9],["2027-10-29",10],["2027-11-28",11],["2027-12-28",12],["2028-01-26",1],["2028-02-25",2],["2028-03-26",3],["2028-04-25",4],["2028-05-24",5],["2028-06-23",-5],["2028-07-22",6],["2028-08-20",7],["2028-09-19",8],["2028-10-18",9],["2028-11-16",10],["2028-12-16",11]]
+    .map(function(r){var p=r[0].split("-");return [Date.UTC(+p[0],+p[1]-1,+p[2]),r[1]]});
+  var lunFmt=null;
+  function lunarDayName(n){return n<=10?"初"+"一二三四五六七八九十".charAt(n-1):n<20?"十"+"一二三四五六七八九".charAt(n-11):n===20?"二十":n<30?"廿"+"一二三四五六七八九".charAt(n-21):"三十"}
+  function lunarOf(y,mo,da){
+    var t=Date.UTC(y,mo,da),k=-1,i;
+    for(i=0;i<LTAB.length;i++)if(LTAB[i][0]<=t)k=i;
+    if(k>=0){
+      var diff=Math.round((t-LTAB[k][0])/864e5);
+      if(diff<30&&!(k===LTAB.length-1&&diff>=29))return {m:Math.abs(LTAB[k][1]),leap:LTAB[k][1]<0,d:diff+1};
+    }
+    try{
+      if(!lunFmt)lunFmt=new Intl.DateTimeFormat("en-u-ca-chinese",{month:"numeric",day:"numeric"});
+      var m=0,dd=0,leap=false;
+      lunFmt.formatToParts(new Date(y,mo,da,12)).forEach(function(x){
+        if(x.type==="month"){m=parseInt(x.value,10);leap=/bis/i.test(x.value)}else if(x.type==="day")dd=parseInt(x.value,10);
+      });
+      return (m&&dd)?{m:m,d:dd,leap:leap}:null;
+    }catch(e){return null}
+  }
+  var TERMS=["春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒","立春","雨水","驚蟄"];
+  function sunLon(t){
+    var n=t/86400000+2440587.5-2451545,L=280.460+0.9856474*n,g=(357.528+0.9856003*n)*Math.PI/180;
+    return (((L+1.915*Math.sin(g)+0.020*Math.sin(2*g))%360)+360)%360;
+  }
+  // 節氣以台灣時間（UTC+8）的日期為準：太陽黃經每跨過 15 度就是一個節氣
+  function termOn(y,mo,da){
+    var s=Date.UTC(y,mo,da,-8,0,0),e=s+86400000,a=Math.floor(sunLon(s)/15),b=Math.floor(sunLon(e)/15);
+    return a!==b?TERMS[b]:null;
+  }
+  function nextTerm(y,mo,da){
+    for(var k=1;k<=17;k++){var dt=new Date(y,mo,da+k),n=termOn(dt.getFullYear(),dt.getMonth(),dt.getDate());if(n)return {n:n,k:k}}
+    return null;
+  }
+  var SOL={"1-1":"元旦","2-14":"情人節","2-28":"和平紀念日","4-4":"兒童節","5-1":"勞動節","8-8":"父親節","10-10":"國慶日","12-25":"聖誕節"};
+  var LUN={"1-1":"春節","1-15":"元宵節","5-5":"端午節","7-7":"七夕","8-15":"中秋節","9-9":"重陽節"};
+  function easter(y){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+      i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+    return [Math.floor((h+l-7*m+114)/31),((h+l-7*m+114)%31)+1];
+  }
+  function festivals(d,L,term){
+    var y=d.getFullYear(),mo=d.getMonth()+1,da=d.getDate(),out=[],k=mo+"-"+da,e=easter(y);
+    if(SOL[k])out.push(SOL[k]);
+    if(mo===5&&d.getDay()===0&&da>=8&&da<=14)out.push("母親節");
+    if(mo===e[0]&&da===e[1])out.push("復活節");
+    if(term==="清明")out.push("清明節");
+    if(L&&!L.leap){
+      var lk=L.m+"-"+L.d;if(LUN[lk])out.push(LUN[lk]);
+      var nx=lunarOf(y,mo-1,da+1);if(nx&&nx.m===1&&nx.d===1&&!nx.leap&&!(L.m===1&&L.d===1))out.push("除夕");
+    }
+    return out;
+  }
+  function renderLunar(d){
+    var el=$("lunar");
+    if(cfg.lunar===false){el.hidden=true;return}
+    var y=d.getFullYear(),mo=d.getMonth(),da=d.getDate(),L=lunarOf(y,mo,da),term=termOn(y,mo,da),fest=festivals(d,L,term);
+    el.textContent="";
+    var l1=mk("div");
+    if(L)l1.appendChild(document.createTextNode("農曆"+(L.leap?"閏":"")+LMN.charAt(L.m-1)+"月"+lunarDayName(L.d)));
+    if(fest.length){if(L)l1.appendChild(document.createTextNode(" · "));l1.appendChild(mk("b",null,fest.join("、")))}
+    if(l1.childNodes.length)el.appendChild(l1);
+    var l2=mk("div","lt");
+    if(term){l2.appendChild(document.createTextNode("今日節氣 "));l2.appendChild(mk("b",null,term))}
+    else{var nt=nextTerm(y,mo,da);if(nt)l2.appendChild(document.createTextNode("下個節氣 "+nt.n+" · "+(nt.k===1?"明天":nt.k+" 天後")))}
+    if(l2.childNodes.length)el.appendChild(l2);
+    el.hidden=!el.childNodes.length;
+  }
+
+  // ===== 天氣補充：日出日落、降雨提醒 =====
+  function rainLine(d){
+    var c=d.current.weather_code;
+    if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return {t:"目前正在下雨",hot:true};
+    var hr=d.hourly,off=(d.utc_offset_seconds||0)*1000,now=Date.now(),i;
+    for(i=0;i<hr.time.length;i++){
+      var tm=Date.parse(hr.time[i]+":00Z")-off;
+      if(tm+3600000<=now)continue;
+      var p=hr.precipitation_probability[i]||0,mm=hr.precipitation[i]||0;
+      if(p>=50||mm>=0.3){
+        var mins=Math.round((tm-now)/60000);
+        return {t:(mins<=0?"這個小時內可能下雨":"約 "+(mins<90?mins+" 分鐘":Math.round(mins/60)+" 小時")+"後可能下雨")+"（機率 "+p+"%）",hot:true};
+      }
+    }
+    return {t:"未來幾小時大致不會下雨",hot:false};
+  }
+  function fillWx2(d){
+    try{
+      var dl=d.daily;
+      $("wxS").textContent="日出 "+dl.sunrise[0].slice(11,16)+" · 日落 "+dl.sunset[0].slice(11,16);
+      var r=rainLine(d),el=$("wxR");el.textContent=r.t;el.className="rain"+(r.hot?" hot":"");
+    }catch(e){$("wxS").textContent="";$("wxR").textContent=""}
+  }
+
+  // ===== 鬧鐘與倒數日 =====
+  var lastMinKey="",lastHourKey="",snoozed=null,fired={},ringAl=null,ringTimer=null,ringT0=0;
+  function repText(a){
+    if(!a||!a.length)return"只響一次";
+    if(a.length===7)return"每天";
+    var key=a.slice().sort().join();
+    if(key==="1,2,3,4,5")return"週一至週五";
+    if(key==="0,6")return"週末";
+    return"每週"+[1,2,3,4,5,6,0].filter(function(x){return a.indexOf(x)>=0}).map(function(x){return WDN.charAt(x)}).join("、");
+  }
+  function nextAlarm(){
+    var now=new Date(),best=null;
+    cfg.alarms.forEach(function(al){
+      if(!al.on)return;
+      var p=al.t.split(":"),k,c;
+      for(k=0;k<8;k++){
+        c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,+p[0],+p[1],0);
+        if(c<=now)continue;
+        if(al.d&&al.d.length&&al.d.indexOf(c.getDay())<0)continue;
+        if(!best||c<best.c)best={c:c,al:al,k:k};
+        break;
+      }
+    });
+    return best?{t:best.al.t,label:best.al.l,when:best.k===0?"今天":best.k===1?"明天":"週"+WDN.charAt(best.c.getDay())}:null;
+  }
+  function daysTo(str){
+    var p=str.split("-"),n=new Date();
+    return Math.round((new Date(+p[0],+p[1]-1,+p[2]).getTime()-new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime())/864e5);
+  }
+  function renderSum(){
+    var box=$("csum");box.textContent="";
+    var na=nextAlarm();
+    if(na){var r=mk("div");r.appendChild(document.createTextNode("下一個鬧鐘 "));r.appendChild(mk("b",null,na.t));r.appendChild(document.createTextNode(" · "+na.when+(na.label?" · "+na.label:"")));box.appendChild(r)}
+    cfg.cd.map(function(x){return {n:x.n,k:daysTo(x.d)}}).filter(function(x){return x.k>=0}).sort(function(a,b){return a.k-b.k}).slice(0,2).forEach(function(x){
+      var r=mk("div");r.appendChild(document.createTextNode(x.n+" · "+(x.k===0?"就是今天":"還有 ")));
+      if(x.k>0){r.appendChild(mk("b",null,String(x.k)));r.appendChild(document.createTextNode(" 天"))}
+      box.appendChild(r);
+    });
+  }
+  function renderPanel(){
+    var L=$("alList");L.textContent="";
+    if(!cfg.alarms.length)L.appendChild(mk("div","empty","還沒有鬧鐘"));
+    cfg.alarms.forEach(function(al){
+      var li=mk("div","li"+(al.on?"":" off")),main=mk("div","main");
+      main.appendChild(mk("div","big2",al.t));
+      main.appendChild(mk("div","meta",(al.l?al.l+" · ":"")+repText(al.d)));
+      var sw=mk("button","sw");sw.setAttribute("role","switch");sw.setAttribute("aria-checked",String(!!al.on));sw.setAttribute("aria-label","啟用鬧鐘 "+al.t);
+      sw.addEventListener("click",function(){al.on=!al.on;save();renderPanel();renderSum()});
+      var del=mk("button","del","刪除");del.setAttribute("aria-label","刪除鬧鐘 "+al.t);
+      del.addEventListener("click",function(){cfg.alarms=cfg.alarms.filter(function(x){return x!==al});save();renderPanel();renderSum()});
+      li.appendChild(main);li.appendChild(sw);li.appendChild(del);L.appendChild(li);
+    });
+    var C=$("cdList");C.textContent="";
+    if(!cfg.cd.length)C.appendChild(mk("div","empty","還沒有倒數日，例如旅遊、考試、活動日"));
+    cfg.cd.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(x){
+      var k=daysTo(x.d),li=mk("div","li"+(k<0?" off":"")),main=mk("div","main");
+      main.appendChild(mk("div","name2",x.n));
+      main.appendChild(mk("div","meta",x.d));
+      var big=mk("div","big2",k>0?k+" 天":k===0?"今天":"已過 "+(-k)+" 天");
+      if(k<0)big.style.fontSize="15px";
+      var del=mk("button","del","刪除");del.setAttribute("aria-label","刪除倒數日 "+x.n);
+      del.addEventListener("click",function(){cfg.cd=cfg.cd.filter(function(y){return y!==x});save();renderPanel();renderSum()});
+      li.appendChild(main);li.appendChild(big);li.appendChild(del);C.appendChild(li);
+    });
+  }
+  function checkAlarms(d,h,m){
+    var now=Date.now();
+    if(snoozed&&!ringAl&&now>=snoozed.at){var a=snoozed.al;snoozed=null;startRing(a)}
+    if(ringAl)return;
+    var tm=pad(h)+":"+pad(m),key=dayKey()+" "+tm,i,al;
+    for(i=0;i<cfg.alarms.length;i++){
+      al=cfg.alarms[i];
+      if(!al.on||al.t!==tm)continue;
+      if(al.d&&al.d.length&&al.d.indexOf(d.getDay())<0)continue;
+      if(fired[al.id]===key)continue;
+      fired[al.id]=key;
+      if(!(al.d&&al.d.length)){al.on=false;save();renderPanel();renderSum()}
+      startRing(al);break;
+    }
+  }
+  function startRing(al){
+    if(ringAl)return;
+    ringAl=al;ringT0=Date.now();
+    $("ringT").textContent=al.t;$("ringL").textContent=al.l||"時間到了";
+    $("ring").hidden=false;$("ringOff").focus();
+    ringBeat();ringTimer=setInterval(ringBeat,2200);
+  }
+  function ringBeat(){
+    if(Date.now()-ringT0>120000){stopRing(false);return}
+    if(cfg.alsound!==false){
+      ensureAudio();
+      try{if(actx){tone(0,880,.22,.3,"triangle");tone(.3,880,.22,.3,"triangle");tone(.6,1175,.4,.32,"triangle")}}catch(e){}
+    }
+    try{if(cfg.vibe&&navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  }
+  function stopRing(snooze){
+    clearInterval(ringTimer);ringTimer=null;
+    var al=ringAl;ringAl=null;$("ring").hidden=true;
+    if(al&&snooze)snoozed={al:al,at:Date.now()+5*60000};
+  }
+
+  // ===== 整點：輕提醒（畫面發光）與報時動畫 =====
+  function hourFire(h){
+    if(cfg.hourly!==false){
+      var hp=$("hpulse");hp.classList.remove("go");void hp.offsetWidth;hp.classList.add("go");
+      toast((h===0?"午夜 12":h===12?"中午 12":(h<12?"上午 ":"下午 ")+(h%12))+" 點整");
+    }
+    if(cfg.hanim!==false&&cfg.view==="clock")animateHour(h);
+  }
+  function animateHour(h){
+    var n=h%12||12;
+    if(cfg.clock==="analog"){
+      var ts=document.querySelectorAll("#actk .ac-t"),k,t;
+      ts.forEach(function(x){x.style.animation="none"});
+      void $("actk").getBoundingClientRect();
+      for(k=1;k<=n;k++){t=ts[k%12];if(t)t.style.animation="tickLit 1s ease-out "+((k-1)*.32).toFixed(2)+"s backwards"}
+    }else{
+      var dc=$("dclock");dc.classList.remove("hpop");void dc.offsetWidth;dc.classList.add("hpop");
+    }
+  }
+  function clockExtras(d,h,m,s){
+    var mkey=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+h+"-"+m;
+    if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum()}
+    checkAlarms(d,h,m);
+    if(m===0&&s<4){var hk=dayKey()+"-"+h;if(hk!==lastHourKey){lastHourKey=hk;hourFire(h)}}
+  }
+  function wireExtras(){
+    document.addEventListener("pointerdown",function(){ensureAudio()},{once:true,capture:true});
+    function tg(id,key,after){$(id).addEventListener("click",function(){cfg[key]=cfg[key]===false;save();render();if(after)after()})}
+    tg("sw-lunar","lunar",function(){lastMinKey="";renderLunar(new Date())});
+    tg("sw-hourly","hourly");tg("sw-hanim","hanim");tg("sw-alsound","alsound");
+    $("openAl").addEventListener("click",function(){renderPanel();sheet2(true)});
+    $("done2").addEventListener("click",function(){sheet2(false)});
+    document.querySelectorAll("#alDays .wd").forEach(function(b){b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")})});
+    $("alAdd").addEventListener("click",function(){
+      var t=$("alTime").value;
+      if(!/^\d\d:\d\d$/.test(t)){toast("請先選好時間");return}
+      if(cfg.alarms.length>=20){toast("鬧鐘最多 20 個");return}
+      var days=[];
+      document.querySelectorAll("#alDays .wd").forEach(function(b){if(b.getAttribute("aria-pressed")==="true")days.push(+b.dataset.d);b.setAttribute("aria-pressed","false")});
+      cfg.alarms.push({id:Date.now()+""+Math.floor(Math.random()*1000),t:t,l:$("alLabel").value.trim(),d:days,on:true});
+      cfg.alarms.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});
+      $("alLabel").value="";
+      save();renderPanel();renderSum();toast("已新增鬧鐘 "+t);
+    });
+    $("cdAdd").addEventListener("click",function(){
+      var dt=$("cdDate").value;
+      if(!/^\d{4}-\d\d-\d\d$/.test(dt)){toast("請先選好日期");return}
+      if(cfg.cd.length>=20){toast("倒數日最多 20 個");return}
+      cfg.cd.push({id:Date.now()+""+Math.floor(Math.random()*1000),n:$("cdName").value.trim()||"倒數日",d:dt});
+      $("cdName").value="";$("cdDate").value="";
+      save();renderPanel();renderSum();toast("已新增倒數日");
+    });
+    $("ringOff").addEventListener("click",function(){stopRing(false)});
+    $("ringSnz").addEventListener("click",function(){stopRing(true);toast("5 分鐘後再響")});
   }
   function buildTicks(){
     var g=$("actk"),NS="http://www.w3.org/2000/svg",html="";
@@ -665,6 +1035,7 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
       $("am").setAttribute("transform","rotate("+(m*6+s*.1)+" 20 20)");
       $("as").setAttribute("transform","rotate("+(s*6)+" 20 20)");
     }
+    clockExtras(d,h,m,s);
   }
   // 專注進度顏色：綠 → 黃綠 → 黃 → 琥珀 → 橙 → 紅，相鄰兩段之間逐漸混色
   var PSTOPS=[[0,[76,175,125]],[.18,[139,195,74]],[.38,[217,178,31]],[.58,[245,166,35]],[.78,[239,108,47]],[1,[224,53,43]]];
@@ -848,7 +1219,7 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){setMode(t.dataset.mode)})});
   $("settingsBtn").addEventListener("click",function(){sheet(true)});
   $("doneBtn").addEventListener("click",function(){sheet(false)});
-  $("scrim").addEventListener("click",function(){sheet(false)});
+  $("scrim").addEventListener("click",function(){sheet(false);sheet2(false)});
 
   // 全螢幕：電腦（滑鼠）一律顯示按鈕；如果環境不允許，按下後會提示改用 F11
   var fsBtn=$("fsBtn"), rootEl=document.documentElement;
@@ -878,15 +1249,15 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   }
   // 空白鍵在按鈕上放開時會觸發「點擊」，這裡擋掉，避免誤觸目前的焦點按鈕（例如剛按過的全螢幕鈕）
   document.addEventListener("keyup",function(e){
-    if(e.key===" "&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$("sheet").classList.contains("open"))e.preventDefault();
+    if(e.key===" "&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!anySheet())e.preventDefault();
   });
   // 鍵盤捷徑：F = 全螢幕，空白鍵 = 開始／暫停
   document.addEventListener("keydown",function(e){
-    if(e.ctrlKey||e.metaKey||e.altKey||$("sheet").classList.contains("open"))return;
+    if(e.ctrlKey||e.metaKey||e.altKey||anySheet())return;
     if((e.key==="f"||e.key==="F")&&!fsBtn.hidden){e.preventDefault();toggleFS()}
     else if(e.key===" "){e.preventDefault();if(!e.repeat){running?pause():start()}}
   });
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")sheet(false)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){sheet(false);sheet2(false)}});
   document.querySelectorAll(".step button").forEach(function(b){b.addEventListener("click",function(){
     var k=b.dataset.k,lim={focus:[1,90],short:[1,30],long:[1,60]}[k];
     cfg[k]=Math.min(lim[1],Math.max(lim[0],cfg[k]+parseInt(b.dataset.d,10)));
@@ -908,7 +1279,8 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   document.querySelectorAll("#styleSeg .th").forEach(function(b){b.addEventListener("click",function(){cfg.style=b.dataset.s;save();render();updateSky()})});
   document.addEventListener("visibilitychange",function(){if(running){tick();if(document.visibilityState==="visible"&&!wl)wakeOn()}});
 
-  load();applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
+  load();cfg.alarms=(cfg.alarms||[]).slice();cfg.cd=(cfg.cd||[]).slice();
+  applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();wireExtras();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
 })();
 </script>
 </body>
