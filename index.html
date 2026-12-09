@@ -593,20 +593,13 @@ body:not([data-view="clock"]) .fx{display:none}
 .dtip[hidden]{display:none}
 .dtip b{display:inline-block;font-family:var(--num);font-weight:400;color:var(--ink);margin-right:10px;letter-spacing:.06em}
 .arc-c.ev{color:#d9822b;font-weight:500}
-.stars,.fx-gl,.scene,.fest{position:fixed;inset:0;z-index:-1;pointer-events:none}
-body:not([data-view="clock"]) .stars,body:not([data-view="clock"]) .fx-gl,body:not([data-view="clock"]) .scene,body:not([data-view="clock"]) .fest{display:none}
+.stars,.fx-gl,.fest{position:fixed;inset:0;z-index:-1;pointer-events:none}
+body:not([data-view="clock"]) .stars,body:not([data-view="clock"]) .fx-gl,body:not([data-view="clock"]) .fest{display:none}
 .stars{opacity:0;transition:opacity 3s}
 .stars i{position:absolute;border-radius:50%;background:var(--starc,#fff);animation:twk 4s ease-in-out infinite}
 .stars i.off{display:none}
 @keyframes twk{0%,100%{opacity:.35}50%{opacity:1}}
 .fx-gl{background:linear-gradient(to top,rgba(255,112,64,calc(var(--gl,0)*.42)),rgba(255,172,110,calc(var(--gl,0)*.2)) 40%,rgba(255,200,150,0) 78%);transition:background .6s}
-.scene{top:auto;height:min(20vh,190px)}
-.scene[hidden]{display:none}
-.scsvg{display:block;width:100%;height:100%}
-.sc-b0{fill:var(--ink);opacity:.03}.sc-b1{fill:var(--ink);opacity:.055}
-.sc-w{fill:#f3c969;opacity:calc(var(--nl,0)*.85)}
-.sc-m0{fill:var(--ink);opacity:.03}.sc-m1{fill:var(--ink);opacity:.05}.sc-m2{fill:var(--ink);opacity:.075}
-@media (orientation:landscape) and (max-height:420px){.scene{display:none}}
 .fest{display:none;overflow:hidden}.fest.on{display:block}
 body:not([data-view="clock"]) .fest{display:none}
 .fest canvas{position:absolute;inset:0}
@@ -625,7 +618,6 @@ body:not([data-view="clock"]) .fest{display:none}
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
 <div class="stars" id="stars" aria-hidden="true"></div>
 <div class="fx-gl" id="fxgl" aria-hidden="true"></div>
-<div class="scene" id="scene" aria-hidden="true"></div>
 <div class="fest" id="fest" aria-hidden="true"><i class="fl l1"></i><i class="fl l2"></i><i class="fl l3"></i><i class="fmoon"></i><canvas id="festc"></canvas></div>
 <div class="hpulse" id="hpulse" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -694,13 +686,6 @@ body:not([data-view="clock"]) .fest{display:none}
   <div class="row"><span>穿衣小提醒<small class="note">依體感溫度與降雨給一句話</small></span><button class="sw" id="sw-tip" role="switch" aria-checked="true" aria-label="穿衣小提醒"></button></div>
   <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
 
-  <div class="grp">窗外風景</div>
-  <div class="pills" id="sceneSeg" role="group" aria-label="窗外風景">
-    <button class="pill" data-sc="off" aria-pressed="false">關閉</button>
-    <button class="pill" data-sc="city" aria-pressed="true">城市</button>
-    <button class="pill" data-sc="mount" aria-pressed="false">山景</button>
-  </div>
-
   <div class="grp">氛圍</div>
   <div class="row"><span>夜空星象<small class="note">夜裡出現星星，滿月夜較少、雲多時變淡</small></span><button class="sw" id="sw-stars" role="switch" aria-checked="true" aria-label="夜空星象"></button></div>
   <div class="row"><span>日出日落染色<small class="note">前後 10 分鐘畫面慢慢染上暖色，並顯示倒數</small></span><button class="sw" id="sw-glow" role="switch" aria-checked="true" aria-label="日出日落染色"></button></div>
@@ -747,7 +732,7 @@ body:not([data-view="clock"]) .fest{display:none}
 
 <script>
 (function(){
-  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,stars:true,glow:true,scene:"city",tip:true,curve:true,fest:true,bday:""};
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,stars:true,glow:true,tip:true,curve:true,fest:true,bday:""};
   var STATE={focus:"專注中",short:"短休息",long:"長休息"};
   var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
   var IDX={focus:0,short:1,long:2};
@@ -818,7 +803,6 @@ body:not([data-view="clock"]) .fest{display:none}
     $("sw-wx").setAttribute("aria-checked",cfg.wx!==false);
     $("sw-lunar").setAttribute("aria-checked",cfg.lunar!==false);$("sw-fx").setAttribute("aria-checked",cfg.fx!==false);
     ["stars","glow","fest","tip","curve"].forEach(function(k){$("sw-"+k).setAttribute("aria-checked",cfg[k]!==false)});
-    document.querySelectorAll("#sceneSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sc===(cfg.scene||"city")?"true":"false")});
     if($("bday")&&document.activeElement!==$("bday"))$("bday").value=cfg.bday||"";
     $("sw-hourly").setAttribute("aria-checked",cfg.hourly!==false);
     $("sw-hanim").setAttribute("aria-checked",cfg.hanim!==false);
@@ -1342,33 +1326,6 @@ body:not([data-view="clock"]) .fest{display:none}
     var h=d.getHours()+d.getMinutes()/60,ev=cfg.glow===false?null:sunEvent(h);
     document.documentElement.style.setProperty("--gl",ev?Math.max(.15,ev.k).toFixed(2):"0");
   }
-  function sceneRender(){
-    var el=$("scene"),t=cfg.scene||"city";el.textContent="";
-    if(t==="off"){el.hidden=true;return}
-    el.hidden=false;
-    var svg=sv("svg",{viewBox:"0 0 1200 240",preserveAspectRatio:"xMidYMax slice","class":"scsvg"},el),r=rng(t==="city"?11:23),x,i;
-    if(t==="city"){
-      for(var L=0;L<2;L++){
-        x=L?-10:-30;
-        while(x<1230){
-          var w=L?34+r()*46:26+r()*40,h=L?60+r()*120:90+r()*100,y=240-h;
-          sv("rect",{x:x.toFixed(0),y:y.toFixed(0),width:w.toFixed(0),height:h.toFixed(0),"class":"sc-b"+L},svg);
-          if(L){
-            for(var gy=y+10;gy<236;gy+=13)for(var gx=x+6;gx<x+w-8;gx+=11)if(r()<.34)sv("rect",{x:gx.toFixed(0),y:gy.toFixed(0),width:4,height:6,"class":"sc-w"},svg);
-          }
-          x+=w+(r()<.3?6:0)+(L?2:0);
-        }
-      }
-    }else{
-      var amp=[[110,.004,60,"sc-m0"],[80,.007,150,"sc-m1"],[60,.011,230,"sc-m2"]];
-      amp.forEach(function(a,k){
-        var d="M0,240",ph=r()*6;
-        for(x=0;x<=1200;x+=12)d+=" L"+x+","+(a[2]-(Math.sin(x*a[1]+ph)*.55+Math.sin(x*a[1]*2.3+ph*1.7)*.3+Math.sin(x*a[1]*5+ph)*.15)*a[0]*.55+(k?0:-30)).toFixed(1);
-        sv("path",{d:d+" L1200,240Z","class":a[3]},svg);
-      });
-    }
-  }
-
   // ===== 節日氛圍 =====
   var festKind="",festRun="",festRaf=0,festP=[];
   function festCompute(d){
@@ -1425,7 +1382,6 @@ body:not([data-view="clock"]) .fest{display:none}
     tg("sw-fest","fest",function(){festCompute(new Date())});
     tg("sw-tip","tip",function(){if(lastWx)dressTip(lastWx[0])});
     tg("sw-curve","curve",function(){if(lastWx)tempCurve(lastWx[0])});
-    document.querySelectorAll("#sceneSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.scene=b.dataset.sc;save();render();sceneRender()})});
     $("bday").addEventListener("input",function(){cfg.bday=this.value.trim();save();festCompute(new Date())});
     tg("sw-fx","fx",function(){lastMinKey="";arcKey="";fxSync(true);arcUpdate(new Date())});
     tg("sw-hourly","hourly");tg("sw-hanim","hanim");tg("sw-alsound","alsound");
@@ -1737,7 +1693,7 @@ body:not([data-view="clock"]) .fest{display:none}
   document.addEventListener("visibilitychange",function(){if(running){tick();if(document.visibilityState==="visible"&&!wl)wakeOn()}});
 
   load();cfg.alarms=(cfg.alarms||[]).slice();cfg.cd=(cfg.cd||[]).slice();
-  applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();wireExtras();sceneRender();starsBuild();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
+  applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();wireExtras();starsBuild();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
 })();
 </script>
 </body>
