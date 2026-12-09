@@ -614,8 +614,9 @@ body:not([data-view="clock"]) .fest{display:none}
 @keyframes mglow{0%,100%{box-shadow:0 0 90px 24px rgba(255,236,170,.32)}50%{box-shadow:0 0 120px 36px rgba(255,236,170,.5)}}
 .inp.bd{flex:0 0 96px;text-align:center;padding:7px 10px}
 /* 時鐘配色：夜間黑底（紅秒針）與聖誕 */
-body[data-view="clock"][data-ct="night"]{--bg:#000;--ink:#d6d6d2;--muted:#5f6368;--line:#17191b;--focus:#ff3b30;--accent:#ff3b30;--short:#86b79d;--long:#8fb0cf;color-scheme:dark;background-image:none}
-body[data-view="clock"][data-ct="xmas"]{--bg:#0c261b;--ink:#f7f0df;--muted:#a9c4b0;--line:#27533d;--focus:#e5434d;--accent:#e5434d;--short:#e8c45f;--long:#8fd3a8;color-scheme:dark;background-image:none}
+body[data-view="clock"][data-ct="night"]{--bg:#000;--ink:#d6d6d2;--muted:#5f6368;--line:#17191b;--focus:#ff3b30;--accent:#ff3b30;--short:#86b79d;--long:#8fb0cf;color-scheme:dark;background:var(--bg)}
+body[data-view="clock"][data-ct="xmas"]{--bg:#0c261b;--ink:#f7f0df;--muted:#a9c4b0;--line:#27533d;--focus:#e5434d;--accent:#e5434d;--short:#e8c45f;--long:#8fd3a8;color-scheme:dark;background:var(--bg)}
+body[data-view="clock"][data-ct="night"]::before,body[data-view="clock"][data-ct="xmas"]::before{display:none}
 body[data-view="clock"][data-ct="night"] .sky,body[data-view="clock"][data-ct="xmas"] .sky,
 body[data-view="clock"][data-ct="night"] .fx-gl,body[data-view="clock"][data-ct="xmas"] .fx-gl,
 body[data-view="clock"][data-ct="night"] .fx-cl,body[data-view="clock"][data-ct="xmas"] .fx-cl,
