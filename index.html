@@ -667,6 +667,13 @@ body[data-view="clock"][data-ct="aurora"] .ac-mt{stroke:#2a3066}
 body[data-view="clock"][data-ct="aurora"] .ac-s{stroke:#5af0b8;filter:drop-shadow(0 0 .7px #5af0b8)}
 body[data-view="clock"][data-ct="aurora"] .ac-dot{fill:#5af0b8}
 body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,150,255,.35)}
+/* 白晝：淺色底，定時慢慢換色與微移 */
+body[data-view="clock"][data-ct="day"]{--bg:var(--dbg,#f6f3ec);--ink:var(--dink,#2b2a28);--accent:var(--dacc,#d4553f);--focus:var(--dacc,#d4553f);--muted:color-mix(in srgb,var(--ink) 52%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--short:#5f8a74;--long:#5b7c99;color-scheme:light;background:var(--bg);transition:background-color 24s linear,color 24s linear}
+body[data-view="clock"][data-ct="day"]::before,body[data-view="clock"][data-ct="day"] .sky,body[data-view="clock"][data-ct="day"] .fx-gl,body[data-view="clock"][data-ct="day"] .fx-sun{display:none!important}
+body[data-view="clock"][data-ct="day"] .cv{transform:translate(var(--jx,0px),var(--jy,0px));transition:transform 24s linear}
+body[data-view="clock"][data-ct="day"] .ac-t{stroke:color-mix(in srgb,var(--ink) 60%,var(--bg))}
+body[data-view="clock"][data-ct="day"] .ac-s{stroke:var(--dacc,#d4553f)}
+body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -732,13 +739,14 @@ body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,
   <div class="grp">時鐘配色</div>
   <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
     <button class="pill" data-ct="auto" aria-pressed="true">日常</button>
+    <button class="pill" data-ct="day" aria-pressed="false">白晝</button>
     <button class="pill" data-ct="night" aria-pressed="false">午夜</button>
     <button class="pill" data-ct="sea" aria-pressed="false">深海</button>
     <button class="pill" data-ct="amber" aria-pressed="false">琥珀</button>
     <button class="pill" data-ct="aurora" aria-pressed="false">極光</button>
     <button class="pill" data-ct="xmas" aria-pressed="false">聖誕</button>
   </div>
-  <small class="note">日常：跟隨「番茄鐘」分頁的外觀風格與螢幕主題；其餘五款是深色底，只用在時鐘畫面。</small>
+  <small class="note">日常：跟隨「番茄鐘」分頁的外觀風格與螢幕主題。白晝：淺色底，每 3 分鐘慢慢換一種淡色並微移位置，避免螢幕長時間固定顯示。午夜、深海、琥珀、極光、聖誕：深色底。這些配色只用在時鐘畫面。</small>
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
 
@@ -1192,7 +1200,7 @@ body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,
   function clockExtras(d,h,m,s){
     arcUpdate(d);fxSync(false);festApply();
     var mkey=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+h+"-"+m;
-    if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum();starsUpdate(d);glowUpdate(d);festCompute(d)}
+    if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum();starsUpdate(d);glowUpdate(d);festCompute(d);dayDrift(d)}
     checkAlarms(d,h,m);
     if(m===0&&s<4){var hk=dayKey()+"-"+h;if(hk!==lastHourKey){lastHourKey=hk;hourFire(h)}}
   }
@@ -1439,6 +1447,15 @@ body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,
   }
   document.addEventListener("visibilitychange",function(){festApply()});
 
+  // ===== 白晝配色：每 3 分鐘慢慢換色並微移位置（降低燒屏風險）=====
+  var DAYP=[["#f6f3ec","#2b2a28","#d4553f"],["#eef4f7","#22303a","#2f7fb0"],["#f1f5ee","#26322a","#4a8a5c"],["#f8f0ee","#382a2a","#c4566a"],["#f1eff7","#2c2a3a","#7a62c4"],["#f7f4e6","#34301f","#c58a1f"]],DAY_MIN=3;
+  function dayDrift(d){
+    var b=document.body;
+    if(cfg.ct!=="day"){b.style.removeProperty("--dbg");b.style.removeProperty("--dink");b.style.removeProperty("--dacc");b.style.removeProperty("--jx");b.style.removeProperty("--jy");return}
+    var k=Math.floor((d.getHours()*60+d.getMinutes())/DAY_MIN),p=DAYP[k%DAYP.length];
+    b.style.setProperty("--dbg",p[0]);b.style.setProperty("--dink",p[1]);b.style.setProperty("--dacc",p[2]);
+    b.style.setProperty("--jx",(((k*7)%9)-4)+"px");b.style.setProperty("--jy",(((k*5)%9)-4)+"px");
+  }
   function wireExtras(){
     document.addEventListener("pointerdown",function(){ensureAudio()},{once:true,capture:true});
     function tg(id,key,after){$(id).addEventListener("click",function(){cfg[key]=cfg[key]===false;save();render();if(after)after()})}
@@ -1749,7 +1766,7 @@ body[data-view="clock"][data-ct="aurora"] .dclock{text-shadow:0 0 30px rgba(120,
   $("tip").addEventListener("click",function(){newTip(mode);this.blur()});
   document.querySelectorAll("#growSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.grow=b.dataset.g;growKey="";save();render()})});
   document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.clock=b.dataset.c;save();render();updateClock()})});
-  document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true)})});
+  document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true);dayDrift(new Date())})});
   $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
   $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
   $("sw-wx").addEventListener("click",function(){cfg.wx=(cfg.wx===false);save();render();loadWx()});
