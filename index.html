@@ -687,13 +687,6 @@ body[data-view="clock"][data-ct="fest"] .ac-s{stroke:var(--dacc)}
 body[data-view="clock"][data-ct="fest"] .ac-dot{fill:var(--dacc2)}
 body[data-view="clock"][data-ct="fest"] .dclock{text-shadow:0 0 28px color-mix(in srgb,var(--dacc2) 30%,transparent)}
 body[data-view="clock"][data-ct="fest"] .lunar b,body[data-view="clock"][data-ct="fest"] .arc-c.ev{color:var(--dacc2)}
-/* 水墨 */
-body[data-view="clock"][data-ct="ink"]{--bg:#f1eee4;--ink:#1d1c1a;--muted:#7a766b;--line:#d8d3c4;--focus:#c0392b;--accent:#c0392b;--short:#5c7a62;--long:#44607a;--num:"Shippori Mincho","Noto Serif TC",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;background:radial-gradient(90% 50% at 88% 0%,rgba(30,30,30,.08),transparent 70%),radial-gradient(70% 40% at 8% 100%,rgba(30,30,30,.05),transparent 70%),#f1eee4}
-body[data-view="clock"][data-ct="ink"] .ac-face{stroke:#1d1c1a;stroke-width:.25}
-body[data-view="clock"][data-ct="ink"] .ac-t{stroke:#1d1c1a}
-body[data-view="clock"][data-ct="ink"] .ac-mt{stroke:#9a958a}
-body[data-view="clock"][data-ct="ink"] .ac-s{stroke:#c0392b}
-body[data-view="clock"][data-ct="ink"] .ac-dot{fill:#c0392b}
 /* 報紙 */
 body[data-view="clock"][data-ct="paper"]{--bg:#e8e4d8;--ink:#181716;--muted:#6b675d;--line:#bdb8aa;--focus:#a3231a;--accent:#a3231a;--short:#4e6b50;--long:#3f566d;--num:"Noto Serif TC","Shippori Mincho",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;background:#e8e4d8}
 body[data-view="clock"][data-ct="paper"] .cdate{border-top:3px double #181716;border-bottom:1px solid #181716;padding:8px 0 6px}
@@ -822,7 +815,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     <button class="pill ctp" data-ct="fest" aria-pressed="false"><i style="--c1:#0c261b;--c2:#e5434d"></i>節日</button>
     <button class="pill ctp" data-ct="day" aria-pressed="false"><i style="--c1:#eef4f7;--c2:#2f7fb0"></i>白晝</button>
     <div class="ctg">淺色底</div>
-    <button class="pill ctp" data-ct="ink" aria-pressed="false"><i style="--c1:#f1eee4;--c2:#c0392b"></i>水墨</button>
     <button class="pill ctp" data-ct="paper" aria-pressed="false"><i style="--c1:#e8e4d8;--c2:#a3231a"></i>報紙</button>
     <button class="pill ctp" data-ct="mint" aria-pressed="false"><i style="--c1:#d9f3e6;--c2:#ef6f4f"></i>薄荷</button>
     <button class="pill ctp" data-ct="cafe" aria-pressed="false"><i style="--c1:#e8d9c5;--c2:#b4532a"></i>咖啡</button>
@@ -909,7 +901,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function load(){try{
-    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
+    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(cfg.ct==="ink")cfg.ct="paper";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
     var t=JSON.parse(localStorage.getItem("pomo-today")||"null"); if(t&&t.day===dayKey()){today=t.n;cycle=t.c||0}
   }catch(e){}}
   function save(){try{
