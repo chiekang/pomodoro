@@ -76,6 +76,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
     <div class="cinfo">
       <div class="cdate" id="today">POMODORO</div>
       <div class="lunar" id="lunar" hidden></div>
+      <div class="fcap" id="fcap" hidden></div>
       <div class="arc" id="arc" hidden></div>
       <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="curve" id="wxCurve" hidden></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="rain" id="wxR"></div><div class="dtip" id="wxTip" hidden></div><small id="wxL"></small></div>
       <div class="csum" id="csum"></div>
@@ -615,23 +616,9 @@ body:not([data-view="clock"]) .fest{display:none}
 .inp.bd{flex:0 0 96px;text-align:center;padding:7px 10px}
 /* 時鐘配色：夜間黑底（紅秒針）與聖誕 */
 body[data-view="clock"][data-ct="night"]{--bg:#000;--ink:#d6d6d2;--muted:#5f6368;--line:#17191b;--focus:#ff3b30;--accent:#ff3b30;--short:#86b79d;--long:#8fb0cf;color-scheme:dark;background:var(--bg)}
-body[data-view="clock"][data-ct="xmas"]{--bg:#0c261b;--ink:#f7f0df;--muted:#a9c4b0;--line:#27533d;--focus:#e5434d;--accent:#e5434d;--short:#e8c45f;--long:#8fd3a8;color-scheme:dark;background:var(--bg)}
-body[data-view="clock"][data-ct="night"]::before,body[data-view="clock"][data-ct="xmas"]::before{display:none}
-body[data-view="clock"][data-ct="night"] .sky,body[data-view="clock"][data-ct="xmas"] .sky,
-body[data-view="clock"][data-ct="night"] .fx-gl,body[data-view="clock"][data-ct="xmas"] .fx-gl,
-body[data-view="clock"][data-ct="night"] .fx-cl,body[data-view="clock"][data-ct="xmas"] .fx-cl,
-body[data-view="clock"][data-ct="night"] .fx-sun,body[data-view="clock"][data-ct="xmas"] .fx-sun{display:none!important}
-body[data-view="clock"][data-ct="night"] .ac-s{stroke:#ff3b30}
+body[data-view="clock"][data-ct="night"]::before,body[data-view="clock"][data-ct="night"] .sky,body[data-view="clock"][data-ct="night"] .fx-gl,body[data-view="clock"][data-ct="night"] .fx-cl,body[data-view="clock"][data-ct="night"] .fx-sun,body[data-view="clock"][data-ct="night"] .ac-s{stroke:#ff3b30}
 body[data-view="clock"][data-ct="night"] .ac-dot{fill:#ff3b30}
 body[data-view="clock"][data-ct="night"] .ac-t{stroke:#7b7f85}
-body[data-view="clock"][data-ct="xmas"] .ac-face{stroke:#c9353f;stroke-width:.3}
-body[data-view="clock"][data-ct="xmas"] .ac-t{stroke:#e8c45f}
-body[data-view="clock"][data-ct="xmas"] .ac-mt{stroke:#3f7a5c}
-body[data-view="clock"][data-ct="xmas"] .ac-s{stroke:#ff5a5f}
-body[data-view="clock"][data-ct="xmas"] .ac-dot{fill:#e8c45f}
-body[data-view="clock"][data-ct="xmas"] .dclock{text-shadow:0 0 28px rgba(232,196,95,.28)}
-body[data-view="clock"][data-ct="xmas"] .cdate b,body[data-view="clock"][data-ct="xmas"] .wx-now b{color:#f7f0df}
-body[data-view="clock"][data-ct="xmas"] .lunar b,body[data-view="clock"][data-ct="xmas"] .arc-c.ev{color:#e8c45f}
 .fest.k-xmas .xl{display:block;left:0;right:0;top:0;height:34px;filter:drop-shadow(0 0 5px rgba(255,214,140,.65));animation:xlt 2.6s ease-in-out infinite;
   background:radial-gradient(circle at 12px 14px,#ff5a5f 0 5px,transparent 6px) 0 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#f6cf5e 0 5px,transparent 6px) 48px 0/144px 34px repeat-x,radial-gradient(circle at 12px 14px,#5fd08c 0 5px,transparent 6px) 96px 0/144px 34px repeat-x}
 .fest.k-xmas .xl::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:rgba(255,255,255,.2)}
@@ -674,6 +661,95 @@ body[data-view="clock"][data-ct="day"] .cv{transform:translate(var(--jx,0px),var
 body[data-view="clock"][data-ct="day"] .ac-t{stroke:color-mix(in srgb,var(--ink) 60%,var(--bg))}
 body[data-view="clock"][data-ct="day"] .ac-s{stroke:var(--dacc,#d4553f)}
 body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
+/* ===== 時鐘配色（第二批）===== */
+.pills .ctg{flex:0 0 100%;font-size:11px;letter-spacing:.18em;color:var(--muted);margin-top:8px}
+.pills .ctg:first-child{margin-top:0}
+.ctp i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.fcap{font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin-top:-6px}
+.fcap[hidden]{display:none}
+/* 所有自訂配色：關掉預設的天色、星空風格底與日出染色；每 3 分鐘微移位置 */
+body[data-view="clock"]:not([data-ct="auto"])::before,
+body[data-view="clock"]:not([data-ct="auto"]) .fx-gl,
+body[data-view="clock"]:not([data-ct="auto"]) .fx-sun{display:none!important}
+body[data-view="clock"]:not([data-ct="auto"]):not([data-ct="aurora"]):not([data-ct="forest"]) .sky{display:none!important}
+body[data-view="clock"]:not([data-ct="auto"]):not([data-ct="wx"]) .fx-cl{display:none!important}
+body[data-view="clock"]:not([data-ct="auto"]) .cv{transform:translate(var(--jx,0px),var(--jy,0px));transition:transform 24s linear}
+/* 會自己變：共用變數 */
+body[data-view="clock"]:is([data-ct="day"],[data-ct="wx"],[data-ct="sun"],[data-ct="fest"]){--bg:var(--dbg,#f1f1ec);--ink:var(--dink,#25221f);--accent:var(--dacc,#d4553f);--focus:var(--dacc,#d4553f);--muted:color-mix(in srgb,var(--ink) 52%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--short:color-mix(in srgb,var(--dacc,#d4553f) 55%,var(--ink));--long:color-mix(in srgb,var(--dacc,#d4553f) 35%,var(--ink));background:var(--bg);transition:background-color 24s linear,color 24s linear}
+body[data-view="clock"]:is([data-ct="day"],[data-ct="wx"],[data-ct="sun"]) .ac-t{stroke:color-mix(in srgb,var(--ink) 60%,var(--bg))}
+body[data-view="clock"]:is([data-ct="day"],[data-ct="wx"],[data-ct="sun"]) .ac-s{stroke:var(--dacc)}
+body[data-view="clock"]:is([data-ct="day"],[data-ct="wx"],[data-ct="sun"]) .ac-dot{fill:var(--dacc)}
+body[data-view="clock"][data-ct="fest"]{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--dacc) 14%,transparent),transparent 70%),var(--bg)}
+body[data-view="clock"][data-ct="fest"] .ac-face{stroke:var(--dacc);stroke-width:.3}
+body[data-view="clock"][data-ct="fest"] .ac-t{stroke:var(--dacc2)}
+body[data-view="clock"][data-ct="fest"] .ac-mt{stroke:color-mix(in srgb,var(--dacc2) 38%,var(--bg))}
+body[data-view="clock"][data-ct="fest"] .ac-s{stroke:var(--dacc)}
+body[data-view="clock"][data-ct="fest"] .ac-dot{fill:var(--dacc2)}
+body[data-view="clock"][data-ct="fest"] .dclock{text-shadow:0 0 28px color-mix(in srgb,var(--dacc2) 30%,transparent)}
+body[data-view="clock"][data-ct="fest"] .lunar b,body[data-view="clock"][data-ct="fest"] .arc-c.ev{color:var(--dacc2)}
+/* 水墨 */
+body[data-view="clock"][data-ct="ink"]{--bg:#f1eee4;--ink:#1d1c1a;--muted:#7a766b;--line:#d8d3c4;--focus:#c0392b;--accent:#c0392b;--short:#5c7a62;--long:#44607a;--num:"Shippori Mincho","Noto Serif TC",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;background:radial-gradient(90% 50% at 88% 0%,rgba(30,30,30,.08),transparent 70%),radial-gradient(70% 40% at 8% 100%,rgba(30,30,30,.05),transparent 70%),#f1eee4}
+body[data-view="clock"][data-ct="ink"] .ac-face{stroke:#1d1c1a;stroke-width:.25}
+body[data-view="clock"][data-ct="ink"] .ac-t{stroke:#1d1c1a}
+body[data-view="clock"][data-ct="ink"] .ac-mt{stroke:#9a958a}
+body[data-view="clock"][data-ct="ink"] .ac-s{stroke:#c0392b}
+body[data-view="clock"][data-ct="ink"] .ac-dot{fill:#c0392b}
+/* 報紙 */
+body[data-view="clock"][data-ct="paper"]{--bg:#e8e4d8;--ink:#181716;--muted:#6b675d;--line:#bdb8aa;--focus:#a3231a;--accent:#a3231a;--short:#4e6b50;--long:#3f566d;--num:"Noto Serif TC","Shippori Mincho",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;background:#e8e4d8}
+body[data-view="clock"][data-ct="paper"] .cdate{border-top:3px double #181716;border-bottom:1px solid #181716;padding:8px 0 6px}
+body[data-view="clock"][data-ct="paper"] .cdate b{font-weight:500}
+body[data-view="clock"][data-ct="paper"] .ac-face{stroke:#181716;stroke-width:.35}
+body[data-view="clock"][data-ct="paper"] .ac-t{stroke:#181716}
+body[data-view="clock"][data-ct="paper"] .ac-mt{stroke:#8c877b}
+body[data-view="clock"][data-ct="paper"] .ac-s{stroke:#a3231a}
+body[data-view="clock"][data-ct="paper"] .ac-dot{fill:#a3231a}
+/* 薄荷汽水 */
+body[data-view="clock"][data-ct="mint"]{--bg:#d9f3e6;--ink:#16392e;--muted:#5b8374;--line:#b4dec9;--focus:#ef6f4f;--accent:#ef6f4f;--short:#2e8f70;--long:#3f7fa6;color-scheme:light;background:radial-gradient(70% 50% at 12% 0%,rgba(250,244,160,.6),transparent 70%),radial-gradient(60% 45% at 95% 100%,rgba(160,230,200,.6),transparent 70%),#d9f3e6}
+body[data-view="clock"][data-ct="mint"] .ac-face{stroke:#9fd8bf}
+body[data-view="clock"][data-ct="mint"] .ac-t{stroke:#2e8f70}
+body[data-view="clock"][data-ct="mint"] .ac-mt{stroke:#9fd8bf}
+body[data-view="clock"][data-ct="mint"] .ac-s{stroke:#ef6f4f}
+body[data-view="clock"][data-ct="mint"] .ac-dot{fill:#ef6f4f}
+/* 咖啡館 */
+body[data-view="clock"][data-ct="cafe"]{--bg:#e8d9c5;--ink:#392619;--muted:#8a6f58;--line:#cdb89f;--focus:#b4532a;--accent:#b4532a;--short:#6b7f4e;--long:#5a6f86;color-scheme:light;background:radial-gradient(80% 50% at 50% 0%,rgba(255,240,215,.55),transparent 70%),#e8d9c5}
+body[data-view="clock"][data-ct="cafe"] .ac-face{stroke:#cdb89f}
+body[data-view="clock"][data-ct="cafe"] .ac-t{stroke:#6b4a32}
+body[data-view="clock"][data-ct="cafe"] .ac-mt{stroke:#cdb89f}
+body[data-view="clock"][data-ct="cafe"] .ac-s{stroke:#b4532a}
+body[data-view="clock"][data-ct="cafe"] .ac-dot{fill:#b4532a}
+/* 櫻夜 */
+body[data-view="clock"][data-ct="sakura"]{--bg:#1b1022;--ink:#f7e8f0;--muted:#a584a0;--line:#3a2442;--focus:#ff8fb5;--accent:#ff8fb5;--short:#ffb3c9;--long:#c9a3ff;color-scheme:dark;background:radial-gradient(90% 55% at 50% 0%,rgba(255,143,181,.2),transparent 70%),#1b1022}
+body[data-view="clock"][data-ct="sakura"] .ac-face{stroke:#4a2a55}
+body[data-view="clock"][data-ct="sakura"] .ac-t{stroke:#ff9fc0}
+body[data-view="clock"][data-ct="sakura"] .ac-mt{stroke:#4a2a55}
+body[data-view="clock"][data-ct="sakura"] .ac-s{stroke:#ff8fb5}
+body[data-view="clock"][data-ct="sakura"] .ac-dot{fill:#ff8fb5}
+/* 終端機 */
+body[data-view="clock"][data-ct="term"]{--bg:#020703;--ink:#6dff95;--muted:#2f8f4d;--line:#0d2a15;--focus:#3dff75;--accent:#3dff75;--short:#3dff75;--long:#7dd8ff;--num:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--body:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,"Noto Sans TC",monospace;color-scheme:dark;background:#020703}
+body[data-view="clock"][data-ct="term"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+body[data-view="clock"][data-ct="term"] :is(.dclock,.cdate b,.wx-now b){text-shadow:0 0 14px rgba(61,255,117,.45)}
+body[data-view="clock"][data-ct="term"] .ac-face{stroke:#124a24}
+body[data-view="clock"][data-ct="term"] .ac-t{stroke:#3dff75}
+body[data-view="clock"][data-ct="term"] .ac-mt{stroke:#124a24}
+body[data-view="clock"][data-ct="term"] .ac-s{stroke:#b6ffcb}
+body[data-view="clock"][data-ct="term"] .ac-dot{fill:#b6ffcb}
+/* 霓虹 */
+body[data-view="clock"][data-ct="neon"]{--bg:#06030e;--ink:#f3eaff;--muted:#8f7fb5;--line:#2a1d4a;--focus:#ff2fa8;--accent:#ff2fa8;--short:#20e3ff;--long:#b27bff;color-scheme:dark;background:radial-gradient(60% 40% at 0% 100%,rgba(255,47,168,.18),transparent 70%),radial-gradient(60% 40% at 100% 0%,rgba(32,227,255,.15),transparent 70%),#06030e}
+body[data-view="clock"][data-ct="neon"] .ac-face{stroke:#20e3ff;stroke-width:.3;filter:drop-shadow(0 0 1.4px #20e3ff)}
+body[data-view="clock"][data-ct="neon"] .ac-t{stroke:#ff2fa8;filter:drop-shadow(0 0 1.2px #ff2fa8)}
+body[data-view="clock"][data-ct="neon"] .ac-mt{stroke:#3a2a66}
+body[data-view="clock"][data-ct="neon"] .ac-s{stroke:#20e3ff;filter:drop-shadow(0 0 1.4px #20e3ff)}
+body[data-view="clock"][data-ct="neon"] .ac-dot{fill:#20e3ff}
+body[data-view="clock"][data-ct="neon"] .dclock{text-shadow:0 0 10px rgba(255,47,168,.8),0 0 34px rgba(255,47,168,.45)}
+/* 森林霧 */
+body[data-view="clock"][data-ct="forest"]{--bg:#17201b;--ink:#e1eae2;--muted:#7f9a88;--line:#29372f;--focus:#b5d99c;--accent:#b5d99c;--short:#b5d99c;--long:#8ec6c0;color-scheme:dark;background:radial-gradient(100% 55% at 50% 0%,rgba(120,160,130,.22),transparent 70%),#17201b}
+body[data-view="clock"][data-ct="forest"] .sky{display:block!important;opacity:1;inset:-10% -14%;background:radial-gradient(70% 22% at 28% 82%,rgba(170,205,180,.16),transparent 70%),radial-gradient(60% 20% at 76% 68%,rgba(170,205,180,.11),transparent 70%),radial-gradient(55% 18% at 40% 40%,rgba(170,205,180,.07),transparent 70%);animation:mist 34s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+body[data-view="clock"][data-ct="forest"] .ac-face{stroke:#2d4136}
+body[data-view="clock"][data-ct="forest"] .ac-t{stroke:#a9c7b0}
+body[data-view="clock"][data-ct="forest"] .ac-mt{stroke:#2d4136}
+body[data-view="clock"][data-ct="forest"] .ac-s{stroke:#b5d99c}
+body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -738,15 +814,28 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   </div>
   <div class="grp">時鐘配色</div>
   <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
-    <button class="pill" data-ct="auto" aria-pressed="true">日常</button>
-    <button class="pill" data-ct="day" aria-pressed="false">白晝</button>
-    <button class="pill" data-ct="night" aria-pressed="false">午夜</button>
-    <button class="pill" data-ct="sea" aria-pressed="false">深海</button>
-    <button class="pill" data-ct="amber" aria-pressed="false">琥珀</button>
-    <button class="pill" data-ct="aurora" aria-pressed="false">極光</button>
-    <button class="pill" data-ct="xmas" aria-pressed="false">聖誕</button>
+    <button class="pill ctp" data-ct="auto" aria-pressed="true"><i style="--c1:#f3f3f1;--c2:#c8442f"></i>日常</button>
+    <div class="ctg">會自己變</div>
+    <button class="pill ctp" data-ct="sun" aria-pressed="false"><i style="--c1:#fbe8cf;--c2:#d9822b"></i>日光</button>
+    <button class="pill ctp" data-ct="wx" aria-pressed="false"><i style="--c1:#e3e6ea;--c2:#5ab0e6"></i>天氣</button>
+    <button class="pill ctp" data-ct="fest" aria-pressed="false"><i style="--c1:#0c261b;--c2:#e5434d"></i>節日</button>
+    <button class="pill ctp" data-ct="day" aria-pressed="false"><i style="--c1:#eef4f7;--c2:#2f7fb0"></i>白晝</button>
+    <div class="ctg">淺色底</div>
+    <button class="pill ctp" data-ct="ink" aria-pressed="false"><i style="--c1:#f1eee4;--c2:#c0392b"></i>水墨</button>
+    <button class="pill ctp" data-ct="paper" aria-pressed="false"><i style="--c1:#e8e4d8;--c2:#a3231a"></i>報紙</button>
+    <button class="pill ctp" data-ct="mint" aria-pressed="false"><i style="--c1:#d9f3e6;--c2:#ef6f4f"></i>薄荷</button>
+    <button class="pill ctp" data-ct="cafe" aria-pressed="false"><i style="--c1:#e8d9c5;--c2:#b4532a"></i>咖啡</button>
+    <div class="ctg">深色底</div>
+    <button class="pill ctp" data-ct="night" aria-pressed="false"><i style="--c1:#000;--c2:#ff3b30"></i>午夜</button>
+    <button class="pill ctp" data-ct="sea" aria-pressed="false"><i style="--c1:#06141f;--c2:#4fd1e8"></i>深海</button>
+    <button class="pill ctp" data-ct="amber" aria-pressed="false"><i style="--c1:#14100c;--c2:#ff9f1c"></i>琥珀</button>
+    <button class="pill ctp" data-ct="aurora" aria-pressed="false"><i style="--c1:#080a18;--c2:#5af0b8"></i>極光</button>
+    <button class="pill ctp" data-ct="sakura" aria-pressed="false"><i style="--c1:#1b1022;--c2:#ff8fb5"></i>櫻夜</button>
+    <button class="pill ctp" data-ct="neon" aria-pressed="false"><i style="--c1:#06030e;--c2:#ff2fa8"></i>霓虹</button>
+    <button class="pill ctp" data-ct="forest" aria-pressed="false"><i style="--c1:#17201b;--c2:#b5d99c"></i>森林</button>
+    <button class="pill ctp" data-ct="term" aria-pressed="false"><i style="--c1:#020703;--c2:#3dff75"></i>終端</button>
   </div>
-  <small class="note">日常：跟隨「番茄鐘」分頁的外觀風格與螢幕主題。白晝：淺色底，每 3 分鐘慢慢換一種淡色並微移位置，避免螢幕長時間固定顯示。午夜、深海、琥珀、極光、聖誕：深色底。這些配色只用在時鐘畫面。</small>
+  <small class="note">日常跟隨「番茄鐘」分頁的外觀風格與螢幕主題。「會自己變」的四款：日光依日出日落變色，天氣依目前天氣變色，節日依時節輪替（平常顯示下一個節日），白晝每 3 分鐘換一種淡色。除日常外，各款都會每 3 分鐘微移位置以保護螢幕。配色只用在時鐘畫面。</small>
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
   <div class="row"><span>顯示秒數<small class="note">指針式會顯示秒針</small></span><button class="sw" id="sw-secs" role="switch" aria-checked="true" aria-label="顯示秒數"></button></div>
 
@@ -819,7 +908,7 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
 
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function load(){try{
-    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
+    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
     var t=JSON.parse(localStorage.getItem("pomo-today")||"null"); if(t&&t.day===dayKey()){today=t.n;cycle=t.c||0}
   }catch(e){}}
   function save(){try{
@@ -943,7 +1032,7 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
       var cu=d.current,dl=d.daily;
       var wt=$("wxT");wt.textContent="";wt.appendChild(mk("b",null,String(Math.round(cu.temperature_2m))));wt.appendChild(mk("sup",null,"°"));wt.appendChild(mk("span",null,wxName(cu.weather_code)));
       kv($("wxD"),[["最高",Math.round(dl.temperature_2m_max[0])+"°"],["最低",Math.round(dl.temperature_2m_min[0])+"°"],["降雨機率",Math.round(dl.precipitation_probability_max[0]||0)+"%"]]);
-      $("wxL").textContent=label;fillWx2(d);WXC=cu.weather_code;fxSync(true);tempCurve(d);dressTip(d);starsUpdate(new Date());
+      $("wxL").textContent=label;fillWx2(d);WXC=cu.weather_code;fxSync(true);tempCurve(d);dressTip(d);starsUpdate(new Date());toneUpdate(new Date());
       el.hidden=false;
     }catch(e){el.hidden=true}
   }
@@ -1200,7 +1289,7 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   function clockExtras(d,h,m,s){
     arcUpdate(d);fxSync(false);festApply();
     var mkey=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+h+"-"+m;
-    if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum();starsUpdate(d);glowUpdate(d);festCompute(d);dayDrift(d)}
+    if(mkey!==lastMinKey){lastMinKey=mkey;renderLunar(d);renderSum();starsUpdate(d);glowUpdate(d);festCompute(d);toneUpdate(d)}
     checkAlarms(d,h,m);
     if(m===0&&s<4){var hk=dayKey()+"-"+h;if(hk!==lastHourKey){lastHourKey=hk;hourFire(h)}}
   }
@@ -1401,17 +1490,47 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   }
   // ===== 節日氛圍 =====
   var festKind="",festRun="",festRaf=0,festP=[];
+  var FPAL={
+    "春節":{bg:"#2b0609",acc:"#f4c542",acc2:"#ffb347",ink:"#ffeccc",kind:"lantern"},
+    "端午":{bg:"#0c2a26",acc:"#f2cf6a",acc2:"#8fd18a",ink:"#e8f6e4",kind:"leaf"},
+    "復活節":{bg:"#f3ecf9",acc:"#ee86b6",acc2:"#8bc7e8",ink:"#3a2b4a",kind:"egg"},
+    "萬聖節":{bg:"#150a1e",acc:"#ff7a18",acc2:"#b57bff",ink:"#ffe1c0",kind:"spark"},
+    "情人節":{bg:"#2a0b19",acc:"#ff5d8f",acc2:"#ffb3c9",ink:"#ffe6ee",kind:"heart"},
+    "中秋":{bg:"#141230",acc:"#f5c85a",acc2:"#ffe9a8",ink:"#fff0c8",kind:"moon"},
+    "聖誕節":{bg:"#0c261b",acc:"#ff5a5f",acc2:"#e8c45f",ink:"#f7f0df",kind:"xmas"}
+  },FP={key:"",val:null};
+  function festPick(d){
+    var y=d.getFullYear(),mo=d.getMonth(),da=d.getDate(),key=y+"-"+mo+"-"+da;
+    if(FP.key===key)return FP.val;
+    var DAY=864e5,t0=new Date(y,mo,da).getTime(),ev=[],i,t,L,m,dd;
+    function add(n,tm,bf,af){ev.push({n:n,k:Math.round((tm.getTime()-t0)/DAY),bf:bf,af:af})}
+    for(i=-16;i<=420;i++){
+      t=new Date(y,mo,da+i);L=lunarOf(t.getFullYear(),t.getMonth(),t.getDate());m=t.getMonth()+1;dd=t.getDate();
+      if(L&&!L.leap){if(L.m===1&&L.d===1)add("春節",t,7,14);if(L.m===5&&L.d===5)add("端午",t,4,1);if(L.m===8&&L.d===15)add("中秋",t,5,1)}
+      if(m===2&&dd===14)add("情人節",t,7,0);if(m===10&&dd===31)add("萬聖節",t,7,0);if(m===12&&dd===25)add("聖誕節",t,24,1);
+    }
+    [y,y+1].forEach(function(yr){var e=easter(yr);add("復活節",new Date(yr,e[0]-1,e[1]),7,1)});
+    var act=ev.filter(function(e){return e.k>=-e.af&&e.k<=e.bf}).sort(function(a,b){return Math.abs(a.k)-Math.abs(b.k)})[0],
+        nxt=ev.filter(function(e){return e.k>e.bf}).sort(function(a,b){return (a.k-a.bf)-(b.k-b.bf)})[0],
+        pick=act||nxt,val={n:pick.n,pal:FPAL[pick.n],active:!!act,days:pick.k};
+    FP={key:key,val:val};return val;
+  }
+  var FPARTS={xmas:1,bday:1,petal:1,heart:1,spark:1,egg:1,leaf:1};
   function festCompute(d){
-    festKind="";
-    if(cfg.fest===false){festKind=cfg.ct==="xmas"?"xmas":"";festApply();return}
-    var y=d.getFullYear(),mo=d.getMonth()+1,da=d.getDate(),L=lunarOf(y,d.getMonth(),da),f=festivals(d,L,termOn(y,d.getMonth(),da));
-    var b=(cfg.bday||"").match(/^(\d{1,2})[\/\-.](\d{1,2})$/);
-    if(b&&+b[1]===mo&&+b[2]===da)festKind="bday";
-    else if(f.indexOf("除夕")>=0||f.indexOf("春節")>=0||f.indexOf("元宵節")>=0||(L&&!L.leap&&L.m===1&&L.d<=5))festKind="lantern";
-    else if(mo===12&&(da===24||da===25))festKind="xmas";
-    else if(f.indexOf("中秋節")>=0)festKind="moon";
-    if(cfg.ct==="xmas"&&festKind!=="bday")festKind="xmas";
-    festApply();
+    var y=d.getFullYear(),mo=d.getMonth()+1,da=d.getDate(),L=lunarOf(y,d.getMonth(),da),f=festivals(d,L,termOn(y,d.getMonth(),da)),k="";
+    var b=(cfg.bday||"").match(/^(\d{1,2})[\/\-.](\d{1,2})$/),bd=!!(b&&+b[1]===mo&&+b[2]===da)&&cfg.fest!==false;
+    if(cfg.fest!==false){
+      if(bd)k="bday";
+      else if(f.indexOf("除夕")>=0||f.indexOf("春節")>=0||f.indexOf("元宵節")>=0||(L&&!L.leap&&L.m===1&&L.d<=5))k="lantern";
+      else if(mo===12&&(da===24||da===25))k="xmas";
+      else if(f.indexOf("中秋節")>=0)k="moon";
+    }
+    var cap=$("fcap");
+    if(cfg.ct==="fest"){
+      var fp=festPick(d);k=bd?"bday":fp.pal.kind;
+      cap.textContent=fp.active?"節日配色　"+fp.n:"下一個節日　"+fp.n+"　還有 "+Math.max(1,fp.days)+" 天";cap.hidden=false;
+    }else{cap.hidden=true;if(cfg.ct==="sakura"&&k!=="bday")k="petal"}
+    festKind=k;festApply();
   }
   function festApply(){
     var box=$("fest"),want=(cfg.view==="clock"&&!document.hidden)?festKind:"";
@@ -1420,26 +1539,40 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
     if(festRaf){cancelAnimationFrame(festRaf);festRaf=0}
     var cv=$("festc");cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
     box.className=want?"fest on k-"+want:"fest";
-    if(want==="xmas"||want==="bday")festStart(want);
+    if(FPARTS[want])festStart(want);
   }
   function festStart(kind){
-    var cv=$("festc"),ctx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2),W=innerWidth,Hh=innerHeight,i,conf=kind==="bday";
+    var cv=$("festc"),ctx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2),W=innerWidth,Hh=innerHeight,i;
     cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+"px";cv.style.height=Hh+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-    var COL=["#e8604c","#f2b84b","#5fa88a","#5b8cc7","#c76ba8"],n=conf?70:80;
-    festP=[];for(i=0;i<n;i++)festP.push({x:Math.random()*W,y:Math.random()*Hh,z:.4+Math.random()*.6,s:Math.random()*6.28,c:COL[i%COL.length]});
+    var CONF=["#e8604c","#f2b84b","#5fa88a","#5b8cc7","#c76ba8"],PAST=["#f7b7d2","#b8e0f5","#fbe39a","#c9eccb","#d9c6f2"],
+        N={xmas:80,bday:70,petal:46,heart:30,spark:50,egg:34,leaf:34}[kind],rise=kind==="spark";
+    festP=[];for(i=0;i<N;i++)festP.push({x:Math.random()*W,y:Math.random()*Hh,z:.4+Math.random()*.6,s:Math.random()*6.28,c:i});
     var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
     function frame(){
       ctx.clearRect(0,0,W,Hh);
       for(i=0;i<festP.length;i++){
-        var p=festP[i];
-        if(conf){
-          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.s);ctx.fillStyle=p.c;ctx.globalAlpha=.55+.3*p.z;ctx.fillRect(-3*p.z,-1.6*p.z,7*p.z,3.4*p.z);ctx.restore();
-          if(!still){p.y+=.8+1.6*p.z;p.s+=.05;p.x+=Math.sin(p.s*.6)*.5}
+        var p=festP[i],z=p.z;
+        if(kind==="bday"){
+          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.s);ctx.fillStyle=CONF[p.c%5];ctx.globalAlpha=.55+.3*z;ctx.fillRect(-3*z,-1.6*z,7*z,3.4*z);ctx.restore();
+          if(!still){p.y+=.8+1.6*z;p.s+=.05;p.x+=Math.sin(p.s*.6)*.5}
+        }else if(kind==="xmas"){
+          ctx.fillStyle="rgba(150,185,225,"+(.35+.4*z)+")";ctx.beginPath();ctx.arc(p.x+Math.sin(p.s)*8,p.y,1.2+2.4*z,0,6.283);ctx.fill();
+          if(!still){p.y+=.4+z;p.s+=.012}
+        }else if(kind==="petal"||kind==="leaf"||kind==="egg"){
+          ctx.save();ctx.translate(p.x+Math.sin(p.s)*10,p.y);ctx.rotate(p.s*(kind==="egg"?.2:1));
+          ctx.fillStyle=kind==="petal"?"rgba(255,160,195,"+(.4+.4*z)+")":kind==="leaf"?"rgba(140,205,120,"+(.35+.35*z)+")":PAST[p.c%5];
+          ctx.globalAlpha=kind==="egg"?.55+.25*z:1;ctx.beginPath();
+          if(kind==="egg")ctx.ellipse(0,0,3.6*z+1.5,5*z+2,0,0,6.283);else ctx.ellipse(0,0,(kind==="petal"?5:7)*z,(kind==="petal"?2.8:2.6)*z,0,0,6.283);
+          ctx.fill();ctx.restore();
+          if(!still){p.y+=(kind==="egg"?.35:.5)+.8*z;p.s+=.02}
+        }else if(kind==="heart"){
+          ctx.font=(9+15*z)+"px sans-serif";ctx.fillStyle="rgba(255,92,138,"+(.3+.4*z)+")";ctx.fillText("\u2665",p.x+Math.sin(p.s)*12,p.y);
+          if(!still){p.y+=.45+.8*z;p.s+=.015}
         }else{
-          ctx.fillStyle="rgba(150,185,225,"+(.35+.4*p.z)+")";ctx.beginPath();ctx.arc(p.x+Math.sin(p.s)*8,p.y,1.2+2.4*p.z,0,6.283);ctx.fill();
-          if(!still){p.y+=.4+1*p.z;p.s+=.012}
+          ctx.fillStyle="rgba(255,140,40,"+(.25+.5*z)+")";ctx.beginPath();ctx.arc(p.x+Math.sin(p.s)*9,p.y,1+2*z,0,6.283);ctx.fill();
+          if(!still){p.y-=.4+1.1*z;p.s+=.02}
         }
-        if(p.y>Hh+12){p.y=-12;p.x=Math.random()*W}
+        if(rise){if(p.y<-12){p.y=Hh+12;p.x=Math.random()*W}}else if(p.y>Hh+14){p.y=-14;p.x=Math.random()*W}
       }
       if(!still)festRaf=requestAnimationFrame(frame);
     }
@@ -1447,14 +1580,34 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   }
   document.addEventListener("visibilitychange",function(){festApply()});
 
-  // ===== 白晝配色：每 3 分鐘慢慢換色並微移位置（降低燒屏風險）=====
-  var DAYP=[["#f6f3ec","#2b2a28","#d4553f"],["#eef4f7","#22303a","#2f7fb0"],["#f1f5ee","#26322a","#4a8a5c"],["#f8f0ee","#382a2a","#c4566a"],["#f1eff7","#2c2a3a","#7a62c4"],["#f7f4e6","#34301f","#c58a1f"]],DAY_MIN=3;
-  function dayDrift(d){
-    var b=document.body;
-    if(cfg.ct!=="day"){b.style.removeProperty("--dbg");b.style.removeProperty("--dink");b.style.removeProperty("--dacc");b.style.removeProperty("--jx");b.style.removeProperty("--jy");return}
-    var k=Math.floor((d.getHours()*60+d.getMinutes())/DAY_MIN),p=DAYP[k%DAYP.length];
-    b.style.setProperty("--dbg",p[0]);b.style.setProperty("--dink",p[1]);b.style.setProperty("--dacc",p[2]);
+  // ===== 會自己變的配色：白晝、天氣、日光、節日；並為各款配色微移位置 =====
+  var DAYP=[["#f6f3ec","#d4553f"],["#eef4f7","#2f7fb0"],["#f1f5ee","#4a8a5c"],["#f8f0ee","#c4566a"],["#f1eff7","#7a62c4"],["#f7f4e6","#c58a1f"]],DAY_MIN=3;
+  function mixHex(a,b,t){var x=hex(a),y=hex(b);return "#"+x.map(function(v,k){var c=Math.round(v+(y[k]-v)*t);return (c<16?"0":"")+c.toString(16)}).join("")}
+  function lumHex(h){var c=hex(h);return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255}
+  function inkFor(bg){return lumHex(bg)<.45?mixHex(bg,"#ffffff",.9):mixHex(bg,"#000000",.86)}
+  function sunTone(d){
+    var h=d.getHours()+d.getMinutes()/60,sr=SUN?SUN.sr:6.5,ss=SUN?SUN.ss:17.5,mid=(sr+ss)/2,N=["#0a1030","#8fa8ff"],
+    K=[[0,N[0],N[1]],[sr-1.2,"#262a66","#ff9f7a"],[sr,"#f0a58a","#c4452e"],[sr+1.5,"#fbe8cf","#d9822b"],[mid,"#e8f3fb","#2f7fb0"],[ss-1.5,"#fdeccc","#d98a1f"],[ss,"#f2905f","#b5381f"],[ss+1,"#4b3a7d","#ffb27a"],[ss+2.5,N[0],N[1]],[24.5,N[0],N[1]]];
+    for(var i=1;i<K.length;i++)if(K[i][0]<=K[i-1][0])K[i][0]=K[i-1][0]+.01;
+    for(i=1;i<K.length;i++)if(h<=K[i][0]){var a=K[i-1],b=K[i],t=(h-a[0])/(b[0]-a[0]);return [mixHex(a[1],b[1],t),mixHex(a[2],b[2],t)]}
+    return [N[0],N[1]];
+  }
+  function wxTone(d){
+    var h=d.getHours()+d.getMinutes()/60,day=SUN?(h>=SUN.sr&&h<SUN.ss):(h>=6&&h<18),k=fxKindOf(WXC,day);
+    return ({rain:["#1c2733","#5ab0e6"],storm:["#17141f","#b69cff"],snow:["#eef3fa","#6aa7e8"],fog:["#cfd4d4","#7c8c8c"],cloud:["#e3e6ea","#6b7785"],part:["#eef3f8","#e0a030"],sun:["#fdf1d0","#e58a1f"],nightpart:["#10172e","#8fa8ff"],clear:["#0b1020","#8fa8ff"]})[k]||["#f1f1ec","#d4553f"];
+  }
+  function toneUpdate(d){
+    var b=document.body,ct=cfg.ct,dyn=ct==="day"||ct==="wx"||ct==="sun"||ct==="fest",ks=["--dbg","--dink","--dacc","--dacc2","--jx","--jy"];
+    if(!ct||ct==="auto"){ks.forEach(function(k){b.style.removeProperty(k)});return}
+    var k=Math.floor((d.getHours()*60+d.getMinutes())/DAY_MIN);
     b.style.setProperty("--jx",(((k*7)%9)-4)+"px");b.style.setProperty("--jy",(((k*5)%9)-4)+"px");
+    if(!dyn){["--dbg","--dink","--dacc","--dacc2"].forEach(function(x){b.style.removeProperty(x)});return}
+    var bg,acc,ink,acc2;
+    if(ct==="day"){var p=DAYP[k%DAYP.length];bg=p[0];acc=p[1]}
+    else if(ct==="sun"){var q=sunTone(d);bg=q[0];acc=q[1]}
+    else if(ct==="wx"){var w=wxTone(d);bg=w[0];acc=w[1]}
+    else{var f=festPick(d).pal;bg=f.bg;acc=f.acc;acc2=f.acc2;ink=f.ink}
+    b.style.setProperty("--dbg",bg);b.style.setProperty("--dink",ink||inkFor(bg));b.style.setProperty("--dacc",acc);b.style.setProperty("--dacc2",acc2||acc);
   }
   function wireExtras(){
     document.addEventListener("pointerdown",function(){ensureAudio()},{once:true,capture:true});
@@ -1766,7 +1919,7 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   $("tip").addEventListener("click",function(){newTip(mode);this.blur()});
   document.querySelectorAll("#growSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.grow=b.dataset.g;growKey="";save();render()})});
   document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.clock=b.dataset.c;save();render();updateClock()})});
-  document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true);dayDrift(new Date())})});
+  document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true);toneUpdate(new Date())})});
   $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
   $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
   $("sw-wx").addEventListener("click",function(){cfg.wx=(cfg.wx===false);save();render();loadWx()});
@@ -1777,7 +1930,7 @@ body[data-view="clock"][data-ct="day"] .ac-dot{fill:var(--dacc,#d4553f)}
   document.addEventListener("visibilitychange",function(){if(running){tick();if(document.visibilityState==="visible"&&!wl)wakeOn()}});
 
   load();cfg.alarms=(cfg.alarms||[]).slice();cfg.cd=(cfg.cd||[]).slice();
-  applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();wireExtras();starsBuild();updateClock();setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
+  applyTheme();remain=total();render();updateSky();setInterval(updateSky,60000);buildTicks();wireExtras();starsBuild();updateClock();toneUpdate(new Date());festCompute(new Date());setInterval(updateClock,1000);loadWx();setInterval(loadWx,1800000);
 })();
 </script>
 </body>
