@@ -755,6 +755,18 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 .fcd i{font-style:normal;font-family:var(--num);font-weight:300;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .fcd small{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
 .fcd small.wet{color:var(--accent,var(--focus))}
+/* 預報開啟時：資訊區改為緊湊排版，整頁不必下捲 */
+.wx.fcon #wxD,.wx.fcon #wxS,.wx.fcon>small{display:none}
+.arc-c{display:flex;justify-content:space-between;gap:8px}
+.arc-c .sst{letter-spacing:.06em;white-space:nowrap}
+.cinfo{gap:12px}
+.wx{gap:10px}
+.wx.fcon .fc{margin-top:0;padding-top:8px}
+.fcd{padding:5px 0 4px;gap:2px}
+.wx.fcon .kv dd{font-size:17px}
+.arcsvg{max-height:64px}
+.curve svg{max-height:84px}
+@media (min-width:900px) and (max-height:800px){.cinfo{gap:8px}.wx{gap:7px}.fcd{padding:3px 0 2px}}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -1050,7 +1062,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   function uvLabel(v){return v<3?"低":v<6?"中":v<8?"高":v<11?"很高":"極高"}
   function extraWx(d){
     var fc=$("wxF"),ex=$("wxE");
-    if(cfg.fc===false){fc.hidden=true;ex.hidden=true;return}
+    if(cfg.fc===false){fc.hidden=true;ex.hidden=true;if($("wx").classList.contains("fcon")){$("wx").classList.remove("fcon");arcKey="";arcUpdate(new Date())}return}
     try{
       var dl=d.daily,n=Math.min(5,dl.time.length),i;
       if(dl.weather_code&&n>1){
@@ -1066,6 +1078,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
         }
         fc.hidden=false;
       }else fc.hidden=true;
+      var fon=!fc.hidden;if($("wx").classList.contains("fcon")!==fon){$("wx").classList.toggle("fcon",fon);arcKey="";arcUpdate(new Date())}
       var rows=[],cu=d.current;
       if(cu.wind_speed_10m!=null)rows.push(["風速",Math.round(cu.wind_speed_10m)+" km/h"]);
       if(dl.uv_index_max&&dl.uv_index_max[0]!=null)rows.push(["紫外線",Math.round(dl.uv_index_max[0])+"　"+uvLabel(dl.uv_index_max[0])]);
@@ -1209,7 +1222,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     try{
       var dl=d.daily;
       kv($("wxS"),[["日出",dl.sunrise[0].slice(11,16)],["日落",dl.sunset[0].slice(11,16)]]);
-      var hm=function(x){return +x.slice(11,13)+ +x.slice(14,16)/60};SUN={sr:hm(dl.sunrise[0]),ss:hm(dl.sunset[0])};arcKey="";updateSky();arcUpdate(new Date());
+      var hm=function(x){return +x.slice(11,13)+ +x.slice(14,16)/60};SUN={sr:hm(dl.sunrise[0]),ss:hm(dl.sunset[0]),a:dl.sunrise[0].slice(11,16),b:dl.sunset[0].slice(11,16)};arcKey="";updateSky();arcUpdate(new Date());
       var r=rainLine(d),el=$("wxR");el.textContent=r.t;el.className="rain"+(r.hot?" hot":"");
     }catch(e){$("wxS").textContent="";$("wxR").textContent=""}
   }
@@ -1385,7 +1398,9 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     var pt=arcPt(t),g=sv("g",{transform:"translate("+pt[0].toFixed(1)+","+pt[1].toFixed(1)+")"},svg);
     if(day){sv("circle",{r:11,fill:"#f2b84b","fill-opacity":".18"},g);sv("circle",{r:6,fill:"#f0a93a"},g)}
     else{sv("circle",{r:12,fill:"#ecdca4","fill-opacity":".12"},g);drawMoon(g,moonPhase(d),7)}
-    el.appendChild(mk("div","arc-c"+((ev&&cfg.glow!==false)?" ev":""),cap));
+    var ac=mk("div","arc-c"+((ev&&cfg.glow!==false)?" ev":""));ac.appendChild(mk("span",null,cap));
+    if(SUN.a&&$("wx").classList.contains("fcon"))ac.appendChild(mk("span","sst","日出 "+SUN.a+"　日落 "+SUN.b));
+    el.appendChild(ac);
     el.hidden=false;
     var r=document.documentElement;
     r.style.setProperty("--sx",day?(t*100).toFixed(1)+"%":"50%");
