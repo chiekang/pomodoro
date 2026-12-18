@@ -771,6 +771,8 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 .wx.fcon .kv#wxE{padding-top:2px}
 .arc-c{letter-spacing:.06em;font-size:11px;flex-wrap:wrap;row-gap:2px}
 .arc-c .sst{letter-spacing:.02em}
+.cv-mm{fill:var(--short);opacity:.7}
+.cv-mmt{font-size:7.5px;fill:var(--muted);letter-spacing:.04em}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -1478,6 +1480,12 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     var svg=sv("svg",{viewBox:"0 0 300 92","class":"cvsvg"},el);
     var bw=280/(n-1);
     for(i=0;i<n;i++)if((P[i]||0)>=50)sv("rect",{x:(X(i)-bw/2+1).toFixed(1),y:70,width:(bw-2).toFixed(1),height:4,rx:2,"class":"cv-rain"},svg);
+    var R=(H.precipitation||[]).slice(0,n),rmax=0;
+    for(i=0;i<R.length;i++)if(R[i]>rmax)rmax=R[i];
+    if(rmax>0){
+      var rs=Math.max(rmax,2),bw2=Math.max(bw*.52,5);
+      for(i=0;i<R.length;i++)if(R[i]>0)sv("rect",{x:(X(i)-bw2/2).toFixed(1),y:(62-Math.max(1.5,Math.min(22,22*R[i]/rs))).toFixed(1),width:bw2.toFixed(1),height:Math.max(1.5,Math.min(22,22*R[i]/rs)).toFixed(1),rx:1.2,"class":"cv-mm"},svg);
+    }
     var pts=T.map(function(v,k){return [X(k),Y(v)]}),dd="M"+pts[0][0]+","+pts[0][1].toFixed(1);
     for(i=0;i<n-1;i++){
       var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(n-1,i+2)];
@@ -1492,6 +1500,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     if(imn!==imx){sv("circle",{cx:X(imn).toFixed(1),cy:Y(mn).toFixed(1),r:2.8,"class":"cv-dot lo"},svg);lab(imn,Math.round(mn)+"°",(Y(mn)+15).toFixed(1),"cv-t lo")}
     sv("circle",{cx:X(0),cy:Y(T[0]).toFixed(1),r:3.4,"class":"cv-now"},svg);
     for(i=0;i<n;i+=3){var hr=H.time&&H.time[i]?H.time[i].slice(11,13):"";lab(i,i===0?"現在":hr+"時",86,"cv-x")}
+    if(rmax>0){var im=R.indexOf(rmax),t2=sv("text",{x:Math.min(276,Math.max(24,X(im))).toFixed(1),y:(62-Math.min(22,22*rmax/Math.max(rmax,2))-3).toFixed(1),"text-anchor":"middle","class":"cv-mmt"},svg);t2.textContent=(rmax<10?rmax.toFixed(1):Math.round(rmax))+"mm"}
     el.hidden=false;
   }
   function dressTip(d){
