@@ -78,7 +78,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
       <div class="lunar" id="lunar" hidden></div>
       <div class="fcap" id="fcap" hidden></div>
       <div class="arc" id="arc" hidden></div>
-      <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="curve" id="wxCurve" hidden></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="rain" id="wxR"></div><div class="dtip" id="wxTip" hidden></div><small id="wxL"></small></div>
+      <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="curve" id="wxCurve" hidden></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="kv" id="wxE" hidden></div><div class="fc" id="wxF" hidden></div><div class="rain" id="wxR"></div><div class="dtip" id="wxTip" hidden></div><small id="wxL"></small></div>
       <div class="csum" id="csum"></div>
       <button class="pill" id="openAl">鬧鐘與倒數日</button>
       <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
@@ -744,6 +744,17 @@ body[data-view="clock"][data-ct="forest"] .ac-t{stroke:#a9c7b0}
 body[data-view="clock"][data-ct="forest"] .ac-mt{stroke:#2d4136}
 body[data-view="clock"][data-ct="forest"] .ac-s{stroke:#b5d99c}
 body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
+/* 五天預報 */
+.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.fc[hidden],.kv[hidden]{display:none}
+.fcd{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 0 6px;border-radius:10px}
+.fcd.today{background:color-mix(in srgb,var(--accent,var(--focus)) 10%,transparent)}
+.fcd em{font-style:normal;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.fcd span{font-size:12px;letter-spacing:.06em;color:var(--ink)}
+.fcd b{font-family:var(--num);font-weight:400;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fcd i{font-style:normal;font-family:var(--num);font-weight:300;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fcd small{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.fcd small.wet{color:var(--accent,var(--focus))}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -837,6 +848,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   <div class="row"><span>顯示今日天氣<small class="note">時鐘畫面；需要網路，會詢問定位權限</small></span><button class="sw" id="sw-wx" role="switch" aria-checked="true" aria-label="顯示今日天氣"></button></div>
   <div class="row"><span>顯示農曆與節氣<small class="note">日期下方顯示農曆、節日與下個節氣</small></span><button class="sw" id="sw-lunar" role="switch" aria-checked="true" aria-label="顯示農曆與節氣"></button></div>
   <div class="row"><span>未來 12 小時溫度曲線<small class="note">標出最高、最低溫與降雨時段</small></span><button class="sw" id="sw-curve" role="switch" aria-checked="true" aria-label="未來 12 小時溫度曲線"></button></div>
+  <div class="row"><span>未來五天預報與空氣品質<small class="note">五天高低溫、降雨機率，加上風速、紫外線、PM2.5</small></span><button class="sw" id="sw-fc" role="switch" aria-checked="true" aria-label="未來五天預報與空氣品質"></button></div>
   <div class="row"><span>穿衣小提醒<small class="note">依體感溫度與降雨給一句話</small></span><button class="sw" id="sw-tip" role="switch" aria-checked="true" aria-label="穿衣小提醒"></button></div>
   <div class="row"><span>天氣動態與日月弧線<small class="note">時鐘畫面的雨、雪、雲、陽光與日月位置</small></span><button class="sw" id="sw-fx" role="switch" aria-checked="true" aria-label="天氣動態與日月弧線"></button></div>
 
@@ -886,7 +898,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 
 <script>
 (function(){
-  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,ct:"auto",stars:true,glow:true,tip:true,curve:true,fest:true,bday:""};
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,ct:"auto",stars:true,glow:true,tip:true,curve:true,fc:true,fest:true,bday:""};
   var STATE={focus:"專注中",short:"短休息",long:"長休息"};
   var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
   var IDX={focus:0,short:1,long:2};
@@ -1025,9 +1037,50 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
       var cu=d.current,dl=d.daily;
       var wt=$("wxT");wt.textContent="";wt.appendChild(mk("b",null,String(Math.round(cu.temperature_2m))));wt.appendChild(mk("sup",null,"°"));wt.appendChild(mk("span",null,wxName(cu.weather_code)));
       kv($("wxD"),[["最高",Math.round(dl.temperature_2m_max[0])+"°"],["最低",Math.round(dl.temperature_2m_min[0])+"°"],["降雨機率",Math.round(dl.precipitation_probability_max[0]||0)+"%"]]);
-      $("wxL").textContent=label;fillWx2(d);WXC=cu.weather_code;fxSync(true);tempCurve(d);dressTip(d);starsUpdate(new Date());toneUpdate(new Date());
+      $("wxL").textContent=label;fillWx2(d);WXC=cu.weather_code;fxSync(true);tempCurve(d);dressTip(d);extraWx(d);starsUpdate(new Date());toneUpdate(new Date());
       el.hidden=false;
     }catch(e){el.hidden=true}
+  }
+  function wxShort(c){
+    if(c===0||c===1)return"晴";if(c===2)return"多雲";if(c===3)return"陰";if(c===45||c===48)return"霧";
+    if(c>=51&&c<=67)return"雨";if(c>=71&&c<=77||c===85||c===86)return"雪";if(c>=80&&c<=82)return"陣雨";if(c>=95)return"雷雨";return"";
+  }
+  var AQ=null;
+  function pmLabel(v){return v<=15.4?"良好":v<=35.4?"普通":v<=54.4?"敏感族群注意":v<=150.4?"不好":"很差"}
+  function uvLabel(v){return v<3?"低":v<6?"中":v<8?"高":v<11?"很高":"極高"}
+  function extraWx(d){
+    var fc=$("wxF"),ex=$("wxE");
+    if(cfg.fc===false){fc.hidden=true;ex.hidden=true;return}
+    try{
+      var dl=d.daily,n=Math.min(5,dl.time.length),i;
+      if(dl.weather_code&&n>1){
+        fc.textContent="";
+        for(i=0;i<n;i++){
+          var p=dl.time[i].split("-"),wd=WDN.charAt(new Date(+p[0],+p[1]-1,+p[2]).getDay()),c=mk("div","fcd"+(i===0?" today":"")),rp=Math.round(dl.precipitation_probability_max[i]||0);
+          c.appendChild(mk("em",null,i===0?"今天":"週"+wd));
+          c.appendChild(mk("span",null,wxShort(dl.weather_code[i])));
+          c.appendChild(mk("b",null,Math.round(dl.temperature_2m_max[i])+"°"));
+          c.appendChild(mk("i",null,Math.round(dl.temperature_2m_min[i])+"°"));
+          c.appendChild(mk("small",rp>=50?"wet":"",rp+"%"));
+          fc.appendChild(c);
+        }
+        fc.hidden=false;
+      }else fc.hidden=true;
+      var rows=[],cu=d.current;
+      if(cu.wind_speed_10m!=null)rows.push(["風速",Math.round(cu.wind_speed_10m)+" km/h"]);
+      if(dl.uv_index_max&&dl.uv_index_max[0]!=null)rows.push(["紫外線",Math.round(dl.uv_index_max[0])+"　"+uvLabel(dl.uv_index_max[0])]);
+      if(AQ!=null)rows.push(["PM2.5",Math.round(AQ)+"　"+pmLabel(AQ)]);
+      if(rows.length){kv(ex,rows);ex.hidden=false}else ex.hidden=true;
+    }catch(e){fc.hidden=true;ex.hidden=true}
+  }
+  function loadAQ(la,lo){
+    try{var c=JSON.parse(localStorage.getItem("pomo-aq")||"null");if(c&&Date.now()-c.t<1800000&&Math.abs(c.la-la)<.2&&Math.abs(c.lo-lo)<.2){AQ=c.v;if(lastWx)extraWx(lastWx[0]);return}}catch(e){}
+    fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=pm2_5")
+    .then(function(r){return r.json()}).then(function(a){
+      var v=a&&a.current&&a.current.pm2_5;if(v==null)return;AQ=v;
+      try{localStorage.setItem("pomo-aq",JSON.stringify({t:Date.now(),v:v,la:la,lo:lo}))}catch(e){}
+      if(lastWx)extraWx(lastWx[0]);
+    }).catch(function(){});
   }
   function getPos(cb){
     var fb=function(){cb(25.04,121.53,"台北（預設位置）")};
@@ -1038,15 +1091,16 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     var el=$("wx");
     if(cfg.wx===false||cfg.view!=="clock"){if(cfg.wx===false)el.hidden=true;return}
     try{
-      var c=JSON.parse(localStorage.getItem("pomo-wx3")||"null");
-      if(c&&Date.now()-c.t<1800000){showWx(c.d,c.l);return}
+      var c=JSON.parse(localStorage.getItem("pomo-wx4")||"null");
+      if(c&&Date.now()-c.t<1800000){showWx(c.d,c.l);if(cfg.fc!==false)getPos(function(la,lo){loadAQ(la,lo)});return}
     }catch(e){}
     getPos(function(la,lo,label){
-      fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,precipitation&forecast_hours=13&timezone=auto&forecast_days=1")
+      if(cfg.fc!==false)loadAQ(la,lo);
+      fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(2)+"&longitude="+lo.toFixed(2)+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,weather_code,uv_index_max&hourly=temperature_2m,precipitation_probability,precipitation&forecast_hours=13&timezone=auto&forecast_days=5")
       .then(function(r){return r.json()})
       .then(function(d){
         showWx(d,label);
-        try{localStorage.setItem("pomo-wx3",JSON.stringify({t:Date.now(),d:d,l:label}))}catch(e){}
+        try{localStorage.setItem("pomo-wx4",JSON.stringify({t:Date.now(),d:d,l:label}))}catch(e){}
       }).catch(function(){el.hidden=true});
     });
   }
@@ -1430,6 +1484,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
       var ex=[],rn=rainLine(d);
       if(dl.temperature_2m_max[0]-dl.temperature_2m_min[0]>=8)ex.push("早晚溫差大，用洋蔥式穿法");
       if(rn.hot||(dl.precipitation_probability_max[0]||0)>=60)ex.push("出門帶傘");
+      if(dl.temperature_2m_max[1]!=null){var df=Math.round(dl.temperature_2m_max[1]-dl.temperature_2m_max[0]);if(Math.abs(df)>=4)ex.push("明天最高溫"+(df>0?"高":"低")+"約 "+Math.abs(df)+" 度")}
       el.textContent="";el.appendChild(mk("b",null,"體感 "+f+"°"));el.appendChild(document.createTextNode(t+(ex.length?"；"+ex.join("，"):"")));
       el.hidden=false;
     }catch(e){el.hidden=true}
@@ -1611,6 +1666,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     tg("sw-fest","fest",function(){festCompute(new Date())});
     tg("sw-tip","tip",function(){if(lastWx)dressTip(lastWx[0])});
     tg("sw-curve","curve",function(){if(lastWx)tempCurve(lastWx[0])});
+    tg("sw-fc","fc",function(){if(lastWx)extraWx(lastWx[0])});
     $("bday").addEventListener("input",function(){cfg.bday=this.value.trim();save();festCompute(new Date())});
     tg("sw-fx","fx",function(){lastMinKey="";arcKey="";fxSync(true);arcUpdate(new Date())});
     tg("sw-hourly","hourly");tg("sw-hanim","hanim");tg("sw-alsound","alsound");
