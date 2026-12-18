@@ -78,7 +78,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
       <div class="lunar" id="lunar" hidden></div>
       <div class="fcap" id="fcap" hidden></div>
       <div class="arc" id="arc" hidden></div>
-      <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="curve" id="wxCurve" hidden></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="kv" id="wxE" hidden></div><div class="fc" id="wxF" hidden></div><div class="rain" id="wxR"></div><div class="dtip" id="wxTip" hidden></div><small id="wxL"></small></div>
+      <div class="wx" id="wx" hidden><div class="wx-now" id="wxT"></div><div class="curve" id="wxCurve" hidden></div><div class="kv" id="wxD"></div><div class="kv" id="wxS"></div><div class="fc" id="wxF" hidden></div><div class="kv" id="wxE" hidden></div><div class="rain" id="wxR"></div><div class="dtip" id="wxTip" hidden></div><small id="wxL"></small></div>
       <div class="csum" id="csum"></div>
       <button class="pill" id="openAl">鬧鐘與倒數日</button>
       <button class="cchip" id="cchip" aria-label="回到番茄鐘"><i></i><span id="cchipS">專注中</span><b id="cchipT">25:00</b></button>
@@ -767,6 +767,10 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 .arcsvg{max-height:64px}
 .curve svg{max-height:84px}
 @media (min-width:900px) and (max-height:800px){.cinfo{gap:8px}.wx{gap:7px}.fcd{padding:3px 0 2px}}
+.wx.fcon .fc{border-top:0}
+.wx.fcon .kv#wxE{padding-top:2px}
+.arc-c{letter-spacing:.06em;font-size:11px;flex-wrap:wrap;row-gap:2px}
+.arc-c .sst{letter-spacing:.02em}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
