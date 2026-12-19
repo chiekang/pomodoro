@@ -776,7 +776,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 /* 直立的大螢幕（寬 560px 以上）：鐘面放大，資訊區改成左右兩欄，填滿左右空白 */
 @media (orientation:portrait) and (min-width:560px){
   .cv{flex-direction:column;justify-content:center;gap:clamp(18px,3vh,40px)}
-  .cv .aclock{width:min(64vw,calc(100vh - 500px),900px);flex:0 0 auto}
+  .cv .aclock{width:min(64vw,calc(100vh - 500px),900px);flex:0 0 auto;margin-bottom:clamp(40px,5vh,80px)}
   .cv .dclock{font-size:clamp(80px,13vw,200px)}
   .cinfo{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,5vw,64px);row-gap:12px;align-items:start;flex:0 0 auto;width:min(90vw,940px);text-align:left}
   .cinfo>.wx{display:contents}
