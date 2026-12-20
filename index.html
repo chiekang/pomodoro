@@ -809,10 +809,11 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   .fcd{padding:8px 0 6px}
   .arc-c{font-size:12px}
 }
-/* 鬧鐘位置標記（只標示 12 小時內會響的） */
+/* 鬧鐘位置標記：錶圈三角標 + 到鬧鐘的細弧線 + 下方時間 */
 .ac-al{fill:var(--accent,var(--focus,#e5534b))}
-.ac-al-l{stroke:var(--accent,var(--focus,#e5534b));stroke-width:.7;stroke-linecap:round}
-.ac-al-t{fill:var(--accent,var(--focus,#e5534b));font-size:1.7px;font-family:var(--num,sans-serif);letter-spacing:.04px;paint-order:stroke;stroke:var(--bg);stroke-width:.35px}
+.ac-al.sub{opacity:.55}
+.ac-al-arc{fill:none;stroke:var(--accent,var(--focus,#e5534b));stroke-width:.28;stroke-linecap:round;opacity:.45}
+.ac-al-t{fill:var(--accent,var(--focus,#e5534b));font-size:1.55px;font-family:var(--num,sans-serif);letter-spacing:.12px;text-anchor:start;transform:translateX(-.2px);opacity:.9}
 </style>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="fx" id="fx" aria-hidden="true"><i class="fx-sun"></i><i class="fx-cl c1"></i><i class="fx-cl c2"></i><i class="fx-cl c3"></i><canvas id="fxc"></canvas></div>
@@ -1768,7 +1769,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     var g=$("acal");if(!g)return;
     var now=new Date(),key=Math.floor(now/60000)+"|"+JSON.stringify(cfg.alarms.map(function(a){return [a.t,a.on,a.d]}));
     if(key===alKey)return;alKey=key;
-    var html="",seen={};
+    var list=[],seen={};
     cfg.alarms.forEach(function(al){
       if(!al.on||seen[al.t])return;
       var p=al.t.split(":"),k,c;
@@ -1776,16 +1777,23 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
         c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,+p[0],+p[1],0);
         if(c<=now)continue;
         if(al.d&&al.d.length&&al.d.indexOf(c.getDay())<0)continue;
-        if(c-now<=43200000){
-          seen[al.t]=1;
-          var ang=((+p[0]%12)*30+(+p[1])*.5)*Math.PI/180,sn=Math.sin(ang),cs=Math.cos(ang);
-          html+='<line class="ac-al-l" x1="'+(20+15.2*sn).toFixed(2)+'" y1="'+(20-15.2*cs).toFixed(2)+'" x2="'+(20+18.9*sn).toFixed(2)+'" y2="'+(20-18.9*cs).toFixed(2)+'"/>'+
-                '<circle class="ac-al" cx="'+(20+14.2*sn).toFixed(2)+'" cy="'+(20-14.2*cs).toFixed(2)+'" r="1.05"/>'+
-                '<text class="ac-al-t" x="'+(20+11.4*sn).toFixed(2)+'" y="'+(20-11.4*cs+.55).toFixed(2)+'" text-anchor="middle">'+al.t+'</text>';
-        }
+        if(c-now<=43200000){seen[al.t]=1;list.push({c:c,t:al.t,deg:((+p[0]%12)*30+(+p[1])*.5)})}
         break;
       }
     });
+    list.sort(function(x,y){return x.c-y.c});
+    var html="",P=function(r,deg){var a=deg*Math.PI/180;return [20+r*Math.sin(a),20-r*Math.cos(a)]};
+    if(list.length){
+      // 下一個鬧鐘：從現在的時針位置到鬧鐘位置，畫一段細弧線
+      var nd=(now.getHours()%12)*30+now.getMinutes()*.5,ad=list[0].deg,sw=(ad-nd+720)%360,r=15.2,p1=P(r,nd),p2=P(r,ad);
+      html+='<path class="ac-al-arc" d="M'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' A'+r+' '+r+' 0 '+(sw>180?1:0)+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)+'"/>';
+    }
+    list.forEach(function(x,i){
+      // 錶圈上的小三角標記，尖端朝向圓心
+      var o=P(19.05,x.deg),tp=P(16.9,x.deg),l=P(19.05,x.deg-2.6),rr=P(19.05,x.deg+2.6);
+      html+='<path class="ac-al'+(i?" sub":"")+'" d="M'+l[0].toFixed(2)+' '+l[1].toFixed(2)+' L'+rr[0].toFixed(2)+' '+rr[1].toFixed(2)+' L'+tp[0].toFixed(2)+' '+tp[1].toFixed(2)+'Z"/>';
+    });
+    if(list.length)html+='<path class="ac-al" d="M17.9 28.75 L19 28.75 L18.45 29.75Z"/><text class="ac-al-t" x="20" y="29.5">'+list[0].t+'</text>';
     g.innerHTML=html;
   }
   function buildTicks(){
