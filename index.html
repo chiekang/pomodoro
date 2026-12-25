@@ -727,6 +727,14 @@ body[data-view="clock"][data-ct="term"] .ac-t{stroke:#3dff75}
 body[data-view="clock"][data-ct="term"] .ac-mt{stroke:#124a24}
 body[data-view="clock"][data-ct="term"] .ac-s{stroke:#b6ffcb}
 body[data-view="clock"][data-ct="term"] .ac-dot{fill:#b6ffcb}
+/* 靜夜：低彩度、低對比，適合半夜長時間開著 */
+body[data-view="clock"][data-ct="calm"]{--bg:#0f1115;--ink:#7b8089;--muted:#454a52;--line:#191c21;--focus:#8c817a;--accent:#8c817a;--short:#6f8179;--long:#707c8c;color-scheme:dark;background:#0f1115}
+body[data-view="clock"][data-ct="calm"] .ac-face{stroke:#1d2026}
+body[data-view="clock"][data-ct="calm"] .ac-t{stroke:#555b64}
+body[data-view="clock"][data-ct="calm"] .ac-mt{stroke:#252930}
+body[data-view="clock"][data-ct="calm"] .ac-s{stroke:#8c817a}
+body[data-view="clock"][data-ct="calm"] .ac-dot{fill:#8c817a}
+body[data-view="clock"][data-ct="calm"] :is(.arcsvg,.moon,.wx-ic,.dtip svg){filter:saturate(.3) brightness(.72)}
 /* 霓虹 */
 body[data-view="clock"][data-ct="neon"]{--bg:#06030e;--ink:#f3eaff;--muted:#8f7fb5;--line:#2a1d4a;--focus:#ff2fa8;--accent:#ff2fa8;--short:#20e3ff;--long:#b27bff;color-scheme:dark;background:radial-gradient(60% 40% at 0% 100%,rgba(255,47,168,.18),transparent 70%),radial-gradient(60% 40% at 100% 0%,rgba(32,227,255,.15),transparent 70%),#06030e}
 body[data-view="clock"][data-ct="neon"] .ac-face{stroke:#20e3ff;stroke-width:.3}
@@ -897,6 +905,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     <button class="pill ctp" data-ct="neon" aria-pressed="false"><i style="--c1:#06030e;--c2:#ff2fa8"></i>霓虹</button>
     <button class="pill ctp" data-ct="forest" aria-pressed="false"><i style="--c1:#17201b;--c2:#b5d99c"></i>森林</button>
     <button class="pill ctp" data-ct="term" aria-pressed="false"><i style="--c1:#020703;--c2:#3dff75"></i>終端</button>
+    <button class="pill ctp" data-ct="calm" aria-pressed="false"><i style="--c1:#0f1115;--c2:#8c817a"></i>靜夜</button>
   </div>
   <small class="note">日常跟隨「番茄鐘」分頁的外觀風格與螢幕主題。「會自己變」的四款：日光依日出日落變色，天氣依目前天氣變色，節日依時節輪替（平常顯示下一個節日），白晝每 3 分鐘換一種淡色。除日常外，各款都會每 3 分鐘微移位置以保護螢幕。配色只用在時鐘畫面。</small>
   <div class="row"><span>12 小時制<small class="note">數位時鐘顯示「下午 2:06」這種格式</small></span><button class="sw" id="sw-12h" role="switch" aria-checked="false" aria-label="12 小時制"></button></div>
