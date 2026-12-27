@@ -713,29 +713,6 @@ body[data-view="clock"][data-ct="fest"] .ac-s{stroke:var(--dacc)}
 body[data-view="clock"][data-ct="fest"] .ac-dot{fill:var(--dacc2)}
 body[data-view="clock"][data-ct="fest"] .dclock{text-shadow:0 0 28px color-mix(in srgb,var(--dacc2) 30%,transparent)}
 body[data-view="clock"][data-ct="fest"] .lunar b,body[data-view="clock"][data-ct="fest"] .arc-c.ev{color:var(--dacc2)}
-/* 報紙 */
-body[data-view="clock"][data-ct="paper"]{--bg:#e8e4d8;--ink:#181716;--muted:#6b675d;--line:#bdb8aa;--focus:#a3231a;--accent:#a3231a;--short:#4e6b50;--long:#3f566d;--num:"Noto Serif TC","Shippori Mincho",serif;--body:"Noto Serif TC","Shippori Mincho",serif;color-scheme:light;background:#e8e4d8}
-body[data-view="clock"][data-ct="paper"] .cdate{border-top:3px double #181716;border-bottom:1px solid #181716;padding:8px 0 6px}
-body[data-view="clock"][data-ct="paper"] .cdate b{font-weight:500}
-body[data-view="clock"][data-ct="paper"] .ac-face{stroke:#181716;stroke-width:.35}
-body[data-view="clock"][data-ct="paper"] .ac-t{stroke:#181716}
-body[data-view="clock"][data-ct="paper"] .ac-mt{stroke:#8c877b}
-body[data-view="clock"][data-ct="paper"] .ac-s{stroke:#a3231a}
-body[data-view="clock"][data-ct="paper"] .ac-dot{fill:#a3231a}
-/* 薄荷汽水 */
-body[data-view="clock"][data-ct="mint"]{--bg:#d9f3e6;--ink:#16392e;--muted:#5b8374;--line:#b4dec9;--focus:#ef6f4f;--accent:#ef6f4f;--short:#2e8f70;--long:#3f7fa6;color-scheme:light;background:radial-gradient(70% 50% at 12% 0%,rgba(250,244,160,.6),transparent 70%),radial-gradient(60% 45% at 95% 100%,rgba(160,230,200,.6),transparent 70%),#d9f3e6}
-body[data-view="clock"][data-ct="mint"] .ac-face{stroke:#9fd8bf}
-body[data-view="clock"][data-ct="mint"] .ac-t{stroke:#2e8f70}
-body[data-view="clock"][data-ct="mint"] .ac-mt{stroke:#9fd8bf}
-body[data-view="clock"][data-ct="mint"] .ac-s{stroke:#ef6f4f}
-body[data-view="clock"][data-ct="mint"] .ac-dot{fill:#ef6f4f}
-/* 咖啡館 */
-body[data-view="clock"][data-ct="cafe"]{--bg:#e8d9c5;--ink:#392619;--muted:#8a6f58;--line:#cdb89f;--focus:#b4532a;--accent:#b4532a;--short:#6b7f4e;--long:#5a6f86;color-scheme:light;background:radial-gradient(80% 50% at 50% 0%,rgba(255,240,215,.55),transparent 70%),#e8d9c5}
-body[data-view="clock"][data-ct="cafe"] .ac-face{stroke:#cdb89f}
-body[data-view="clock"][data-ct="cafe"] .ac-t{stroke:#6b4a32}
-body[data-view="clock"][data-ct="cafe"] .ac-mt{stroke:#cdb89f}
-body[data-view="clock"][data-ct="cafe"] .ac-s{stroke:#b4532a}
-body[data-view="clock"][data-ct="cafe"] .ac-dot{fill:#b4532a}
 /* 櫻夜 */
 body[data-view="clock"][data-ct="sakura"]{--bg:#1b1022;--ink:#f7e8f0;--muted:#a584a0;--line:#3a2442;--focus:#ff8fb5;--accent:#ff8fb5;--short:#ffb3c9;--long:#c9a3ff;color-scheme:dark;background:radial-gradient(90% 55% at 50% 0%,rgba(255,143,181,.2),transparent 70%),#1b1022}
 body[data-view="clock"][data-ct="sakura"] .ac-face{stroke:#4a2a55}
@@ -743,15 +720,6 @@ body[data-view="clock"][data-ct="sakura"] .ac-t{stroke:#ff9fc0}
 body[data-view="clock"][data-ct="sakura"] .ac-mt{stroke:#4a2a55}
 body[data-view="clock"][data-ct="sakura"] .ac-s{stroke:#ff8fb5}
 body[data-view="clock"][data-ct="sakura"] .ac-dot{fill:#ff8fb5}
-/* 終端機 */
-body[data-view="clock"][data-ct="term"]{--bg:#020703;--ink:#6dff95;--muted:#2f8f4d;--line:#0d2a15;--focus:#3dff75;--accent:#3dff75;--short:#3dff75;--long:#7dd8ff;--num:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--body:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,"Noto Sans TC",monospace;color-scheme:dark;background:#020703}
-body[data-view="clock"][data-ct="term"]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
-body[data-view="clock"][data-ct="term"] :is(.dclock,.cdate b,.wx-now b){text-shadow:0 0 14px rgba(61,255,117,.45)}
-body[data-view="clock"][data-ct="term"] .ac-face{stroke:#124a24}
-body[data-view="clock"][data-ct="term"] .ac-t{stroke:#3dff75}
-body[data-view="clock"][data-ct="term"] .ac-mt{stroke:#124a24}
-body[data-view="clock"][data-ct="term"] .ac-s{stroke:#b6ffcb}
-body[data-view="clock"][data-ct="term"] .ac-dot{fill:#b6ffcb}
 /* 靜夜：低彩度、低對比，適合半夜長時間開著 */
 body[data-view="clock"][data-ct="calm"]{--bg:#0f1115;--ink:#7b8089;--muted:#454a52;--line:#191c21;--focus:#8c817a;--accent:#8c817a;--short:#6f8179;--long:#707c8c;color-scheme:dark;background:#0f1115}
 body[data-view="clock"][data-ct="calm"] .ac-face{stroke:#1d2026}
@@ -918,10 +886,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     <button class="pill ctp" data-ct="wx" aria-pressed="false"><i style="--c1:#e3e6ea;--c2:#5ab0e6"></i>天氣</button>
     <button class="pill ctp" data-ct="fest" aria-pressed="false"><i style="--c1:#0c261b;--c2:#e5434d"></i>節日</button>
     <button class="pill ctp" data-ct="day" aria-pressed="false"><i style="--c1:#eef4f7;--c2:#2f7fb0"></i>白晝</button>
-    <div class="ctg">淺色底</div>
-    <button class="pill ctp" data-ct="paper" aria-pressed="false"><i style="--c1:#e8e4d8;--c2:#a3231a"></i>報紙</button>
-    <button class="pill ctp" data-ct="mint" aria-pressed="false"><i style="--c1:#d9f3e6;--c2:#ef6f4f"></i>薄荷</button>
-    <button class="pill ctp" data-ct="cafe" aria-pressed="false"><i style="--c1:#e8d9c5;--c2:#b4532a"></i>咖啡</button>
     <div class="ctg">深色底</div>
     <button class="pill ctp" data-ct="night" aria-pressed="false"><i style="--c1:#000;--c2:#ff3b30"></i>午夜</button>
     <button class="pill ctp" data-ct="sea" aria-pressed="false"><i style="--c1:#06141f;--c2:#4fd1e8"></i>深海</button>
@@ -930,7 +894,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     <button class="pill ctp" data-ct="sakura" aria-pressed="false"><i style="--c1:#1b1022;--c2:#ff8fb5"></i>櫻夜</button>
     <button class="pill ctp" data-ct="neon" aria-pressed="false"><i style="--c1:#06030e;--c2:#ff2fa8"></i>霓虹</button>
     <button class="pill ctp" data-ct="forest" aria-pressed="false"><i style="--c1:#17201b;--c2:#b5d99c"></i>森林</button>
-    <button class="pill ctp" data-ct="term" aria-pressed="false"><i style="--c1:#020703;--c2:#3dff75"></i>終端</button>
     <button class="pill ctp" data-ct="calm" aria-pressed="false"><i style="--c1:#0f1115;--c2:#8c817a"></i>靜夜</button>
   </div>
   <small class="note">日常跟隨「番茄鐘」分頁的外觀風格與螢幕主題。「會自己變」的四款：日光依日出日落變色，天氣依目前天氣變色，節日依時節輪替（平常顯示下一個節日），白晝每 3 分鐘換一種淡色。除日常外，各款都會每 3 分鐘微移位置以保護螢幕。配色只用在時鐘畫面。</small>
@@ -1007,7 +970,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function load(){try{
-    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(cfg.ct==="ink")cfg.ct="paper";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
+    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(/^(ink|paper|mint|cafe)$/.test(cfg.ct))cfg.ct="day";if(cfg.ct==="term")cfg.ct="night";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
     var t=JSON.parse(localStorage.getItem("pomo-today")||"null"); if(t&&t.day===dayKey()){today=t.n;cycle=t.c||0}
   }catch(e){}}
   function save(){try{
