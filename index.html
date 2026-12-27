@@ -719,6 +719,15 @@ body[data-view="clock"][data-ct="calm"] .ac-t{stroke:#555b64}
 body[data-view="clock"][data-ct="calm"] .ac-mt{stroke:#252930}
 body[data-view="clock"][data-ct="calm"] .ac-s{stroke:#8c817a}
 body[data-view="clock"][data-ct="calm"] .ac-dot{fill:#8c817a}
+/* 柔塑（淺色）：和番茄鐘的柔塑風格相同的凹凸擬物感 */
+body[data-view="clock"][data-ct="soft"]{--bg:#e5e8ef;--ink:#2a2d35;--muted:#8f96a5;--line:#d3d8e3;--focus:#ee7a3a;--accent:#ee7a3a;--short:#4fae8b;--long:#6a8fd8;color-scheme:light;background:linear-gradient(160deg,#eaedf4,#dfe3ec)}
+body[data-view="clock"][data-ct="soft"] .aclock{filter:drop-shadow(14px 14px 22px rgba(160,169,189,.65)) drop-shadow(-12px -12px 20px rgba(255,255,255,.95))}
+body[data-view="clock"][data-ct="soft"] .ac-face{fill:#e8ebf2;stroke:none}
+body[data-view="clock"][data-ct="soft"] .ac-t{stroke:#6a7080}
+body[data-view="clock"][data-ct="soft"] .ac-mt{stroke:#b6bcc9}
+body[data-view="clock"][data-ct="soft"] .ac-h,body[data-view="clock"][data-ct="soft"] .ac-m{stroke:#2a2d35}
+body[data-view="clock"][data-ct="soft"] .ac-s{stroke:#ee7a3a}
+body[data-view="clock"][data-ct="soft"] .ac-dot{fill:#ee7a3a}
 body[data-view="clock"][data-ct="calm"] :is(.arcsvg,.moon,.wx-ic,.dtip svg){filter:saturate(.3) brightness(.72)}
 /* 霓虹 */
 body[data-view="clock"][data-ct="neon"]{--bg:#06030e;--ink:#f3eaff;--muted:#8f7fb5;--line:#2a1d4a;--focus:#ff2fa8;--accent:#ff2fa8;--short:#20e3ff;--long:#b27bff;color-scheme:dark;background:radial-gradient(60% 40% at 0% 100%,rgba(255,47,168,.18),transparent 70%),radial-gradient(60% 40% at 100% 0%,rgba(32,227,255,.15),transparent 70%),#06030e}
@@ -867,6 +876,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   <div class="grp">時鐘配色</div>
   <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
     <button class="pill ctp" data-ct="auto" aria-pressed="true"><i style="--c1:#f3f3f1;--c2:#c8442f"></i>日常</button>
+    <button class="pill ctp" data-ct="soft" aria-pressed="false"><i style="--c1:#e5e8ef;--c2:#ee7a3a"></i>柔塑</button>
     <div class="ctg">會自己變</div>
     <button class="pill ctp" data-ct="sun" aria-pressed="false"><i style="--c1:#fbe8cf;--c2:#d9822b"></i>日光</button>
     <button class="pill ctp" data-ct="wx" aria-pressed="false"><i style="--c1:#e3e6ea;--c2:#5ab0e6"></i>天氣</button>
