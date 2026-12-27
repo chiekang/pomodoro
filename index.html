@@ -73,7 +73,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stro
       <line class="ac-s" id="as" x1="20" y1="23.5" x2="20" y2="4.6"/>
       <circle class="ac-dot" cx="20" cy="20" r=".9"/>
     </svg>
-    <div class="dclock" id="dclock"></div>
     <div class="cinfo">
       <div class="cdate" id="today">POMODORO</div>
       <div class="lunar" id="lunar" hidden></div>
@@ -423,8 +422,7 @@ body[data-clock="analog"] .aclock{display:block}
 .ac-m{stroke:var(--ink);stroke-width:1.4}
 .ac-s{stroke:var(--accent);stroke-width:.8}
 .ac-dot{fill:var(--ink)}
-.dclock{display:none;margin-left:10px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.1em;font-size:13px}
-body[data-clock="digital"] .dclock{display:inline}
+.dclock{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
 </style>
 <style>
 /* 最頂端的「番茄鐘｜時鐘」切換，以及時鐘畫面 */
@@ -440,8 +438,7 @@ body[data-view="clock"] .app>:not(.top):not(.cv){display:none!important}
 .cv{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
 body[data-view="clock"] .cv{display:flex}
 .cv .aclock{width:min(86vw,380px);height:auto;aspect-ratio:1}
-.cv .dclock{margin:0;font-size:clamp(52px,17vw,100px);font-weight:200;letter-spacing:.01em;line-height:1}
-body[data-clock="digital"] .cv .dclock{display:block}
+.cdate .dclock{flex:0 0 100%;margin:8px 0 0;font-size:28px;font-weight:200;letter-spacing:.1em;line-height:1;text-align:left}
 .ac-face{stroke-width:.35}
 .ac-t{stroke-width:.5}
 .ac-mt{fill:none;stroke:var(--line);stroke-width:.25;stroke-linecap:round}
@@ -460,11 +457,9 @@ body[data-style="pixel"] .cchip{border-radius:0;border-width:3px}
   body[data-view="clock"] .app{gap:14px}
   .cv{gap:14px}
   .cv .aclock{width:min(calc(100dvh - 210px),230px)}
-  .cv .dclock{font-size:clamp(44px,13vw,88px)}
 }
 @media (min-width:900px) and (min-height:600px){
   .cv .aclock{width:min(calc(100vh - 260px),600px)}
-  .cv .dclock{font-size:clamp(80px,16vh,190px)}
   .cdate{font-size:18px}
 }
 </style>
@@ -557,7 +552,6 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
 @media (orientation:landscape) and (max-height:560px){
   .cv{flex-direction:row;gap:clamp(24px,6vw,56px)}
   .cv .aclock{width:min(calc(100dvh - 130px),300px)}
-  .cv .dclock{font-size:clamp(44px,10vw,84px)}
   .cinfo{gap:10px;width:min(100%,280px)}
   .cdate b{font-size:40px}.wx-now b{font-size:40px}.wx{gap:10px}
   .cinfo>.wx,.cinfo>.csum,.cinfo>#openAl{padding-top:10px}
@@ -568,9 +562,7 @@ body[data-style="pixel"] .inp,body[data-style="pixel"] .wd{border-radius:0;borde
 @media (min-width:900px) and (min-height:600px){
   .cv{flex-direction:row;justify-content:center;gap:clamp(40px,6vw,96px)}
   .cv .aclock{width:clamp(300px,calc(100vh - 110px),800px);flex:0 0 auto}
-  .cv .dclock{font-size:clamp(80px,17vh,200px)}
   .cinfo{flex:0 0 clamp(280px,24vw,340px);width:clamp(280px,24vw,340px)}
-  .cv .dclock{white-space:nowrap}
 }
 /* 時鐘畫面：日月弧線、月相、天氣動態背景 */
 .moon{display:inline-block;vertical-align:-3px;margin-right:6px}
@@ -779,7 +771,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 @media (orientation:portrait) and (min-width:560px){
   .cv{flex-direction:column;justify-content:center;gap:clamp(18px,3vh,40px)}
   .cv .aclock{width:min(64vw,calc(100vh - 500px),900px);flex:0 0 auto;margin-bottom:clamp(40px,5vh,80px)}
-  .cv .dclock{font-size:clamp(80px,13vw,200px)}
   .cinfo{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,5vw,64px);row-gap:12px;align-items:start;flex:0 0 auto;width:min(90vw,940px);text-align:left}
   .cinfo>.wx{display:contents}
   .cinfo>.wx,.cinfo>.csum,.cinfo>#openAl{padding-top:0;border-top:0}
@@ -873,11 +864,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   </div>
 
   <div class="tp" data-p="clock" hidden>
-  <div class="grp">顯示方式</div>
-  <div class="pills" id="clockSeg" role="group" aria-label="顯示目前時間">
-    <button class="pill" data-c="digital" aria-pressed="true">數位</button>
-    <button class="pill" data-c="analog" aria-pressed="false">指針</button>
-  </div>
   <div class="grp">時鐘配色</div>
   <div class="pills" id="ctSeg" role="group" aria-label="時鐘配色">
     <button class="pill ctp" data-ct="auto" aria-pressed="true"><i style="--c1:#f3f3f1;--c2:#c8442f"></i>日常</button>
@@ -955,7 +941,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
 
 <script>
 (function(){
-  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"digital",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,ct:"auto",stars:true,glow:true,tip:true,curve:true,fc:true,fest:true,bday:""};
+  var DEF={focus:25,short:5,long:15,sound:false,vibe:true,sv:2,style:"nordic",sky:true,grow:"tomato",clock:"analog",h12:false,secs:true,view:"timer",auto:false,wake:true,theme:"auto",lunar:true,hourly:true,hanim:true,alsound:true,ct:"auto",stars:true,glow:true,tip:true,curve:true,fc:true,fest:true,bday:""};
   var STATE={focus:"專注中",short:"短休息",long:"長休息"};
   var IDLE={focus:"準備專注",short:"準備休息",long:"準備長休息"};
   var IDX={focus:0,short:1,long:2};
@@ -965,12 +951,13 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   function $(id){return document.getElementById(id)}
 
   var segs="";for(var s=0;s<4;s++)segs+='<span class="seg"></span>';$("segs").innerHTML=segs;
-  var lastDate="";function renderDate(d){var k=d.getMonth()+"-"+d.getDate();if(k===lastDate)return;lastDate=k;var el=$("today");el.textContent="";el.appendChild(mk("b",null,String(d.getMonth()+1)));el.appendChild(mk("i",null,"月"));el.appendChild(mk("b",null,String(d.getDate())));el.appendChild(mk("i",null,"日"));el.appendChild(mk("em",null,"週"+"日一二三四五六".charAt(d.getDay())))}
+  var DCK=document.createElement("span");DCK.className="dclock";DCK.id="dclock";
+  var lastDate="";function renderDate(d){var k=d.getMonth()+"-"+d.getDate();if(k===lastDate)return;lastDate=k;var el=$("today");el.textContent="";el.appendChild(mk("b",null,String(d.getMonth()+1)));el.appendChild(mk("i",null,"月"));el.appendChild(mk("b",null,String(d.getDate())));el.appendChild(mk("i",null,"日"));el.appendChild(mk("em",null,"週"+"日一二三四五六".charAt(d.getDay())));el.appendChild(DCK)}
   renderDate(new Date());
 
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function load(){try{
-    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);if(cfg.ct==="xmas")cfg.ct="fest";if(/^(ink|paper|mint|cafe)$/.test(cfg.ct))cfg.ct="day";if(cfg.ct==="term")cfg.ct="night";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
+    var s=JSON.parse(localStorage.getItem("pomo-cfg")||"null"); if(s){cfg=Object.assign({},DEF,s);cfg.clock="analog";if(cfg.ct==="xmas")cfg.ct="fest";if(/^(ink|paper|mint|cafe)$/.test(cfg.ct))cfg.ct="day";if(cfg.ct==="term")cfg.ct="night";if(s.sv!==2){cfg.sound=false;cfg.sv=2}}
     var t=JSON.parse(localStorage.getItem("pomo-today")||"null"); if(t&&t.day===dayKey()){today=t.n;cycle=t.c||0}
   }catch(e){}}
   function save(){try{
@@ -998,7 +985,7 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
       $("gf").setAttribute("x2",gx.toFixed(1));
       $("grow").setAttribute("aria-valuenow",Math.round(el2*100));
     }
-    document.body.dataset.mode=mode;document.body.dataset.style=cfg.style||"nordic";document.body.dataset.clock=cfg.clock==="analog"?"analog":"digital";document.body.dataset.secs=cfg.secs?"on":"off";document.body.dataset.view=cfg.view==="clock"?"clock":"timer";document.body.dataset.ct=cfg.ct||"auto";
+    document.body.dataset.mode=mode;document.body.dataset.style=cfg.style||"nordic";document.body.dataset.clock="analog";document.body.dataset.secs=cfg.secs?"on":"off";document.body.dataset.view=cfg.view==="clock"?"clock":"timer";document.body.dataset.ct=cfg.ct||"auto";
     document.querySelectorAll(".vtab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===(cfg.view==="clock"?"clock":"timer")?"true":"false")});
     if(mode!==shownMode){shownMode=mode;if(mode!=="focus")newTip(mode)}
     $("ind").style.transform="translateX("+IDX[mode]*100+"%)";
@@ -1020,7 +1007,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     document.querySelectorAll("#themeSeg .th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===cfg.theme?"true":"false")});
     document.querySelectorAll("#styleSeg .th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===(cfg.style||"nordic")?"true":"false")});
     document.querySelectorAll("#growSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g===(cfg.grow||"tomato")?"true":"false")});
-    document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.c===(cfg.clock||"digital")?"true":"false")});
     document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.ct===(cfg.ct||"auto")?"true":"false")});
     $("sw-12h").setAttribute("aria-checked",!!cfg.h12);
     $("sw-secs").setAttribute("aria-checked",!!cfg.secs);
@@ -1382,13 +1368,11 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   }
   function animateHour(h){
     var n=h%12||12;
-    if(cfg.clock==="analog"){
+    {
       var ts=document.querySelectorAll("#actk .ac-t"),k,t;
       ts.forEach(function(x){x.style.animation="none"});
       void $("actk").getBoundingClientRect();
       for(k=1;k<=n;k++){t=ts[k%12];if(t)t.style.animation="tickLit 1s ease-out "+((k-1)*.32).toFixed(2)+"s backwards"}
-    }else{
-      var dc=$("dclock");dc.classList.remove("hpop");void dc.offsetWidth;dc.classList.add("hpop");
     }
   }
   function clockExtras(d,h,m,s){
@@ -1803,14 +1787,15 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
     g.innerHTML=html;
   }
   function updateClock(){
-    var d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),c=cfg.clock==="analog"?"analog":"digital";
+    var d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
     renderDate(d);
-    if(c==="digital"){
+    {
       var t;
       var ss=cfg.secs?":"+pad(s):"";
       if(cfg.h12){t=(h<12?"上午":"下午")+" "+(h%12||12)+":"+pad(m)+ss}else t=pad(h)+":"+pad(m)+ss;
       var el=$("dclock");if(el.textContent!==t)el.textContent=t;
-    }else if(c==="analog"){
+    }
+    {
       $("ah").setAttribute("transform","rotate("+((h%12)*30+m*.5)+" 20 20)");
       $("am").setAttribute("transform","rotate("+(m*6+s*.1)+" 20 20)");
       $("as").setAttribute("transform","rotate("+(s*6)+" 20 20)");
@@ -2067,7 +2052,6 @@ body[data-view="clock"][data-ct="forest"] .ac-dot{fill:#b5d99c}
   $("sw-skyc").addEventListener("click",function(){cfg.skyc=(cfg.skyc===false);save();updateSky();render()});
   $("tip").addEventListener("click",function(){newTip(mode);this.blur()});
   document.querySelectorAll("#growSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.grow=b.dataset.g;growKey="";save();render()})});
-  document.querySelectorAll("#clockSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.clock=b.dataset.c;save();render();updateClock()})});
   document.querySelectorAll("#ctSeg .pill").forEach(function(b){b.addEventListener("click",function(){cfg.ct=b.dataset.ct;save();render();starsUpdate(new Date());festCompute(new Date());fxSync(true);toneUpdate(new Date())})});
   $("sw-12h").addEventListener("click",function(){cfg.h12=!cfg.h12;save();render();updateClock()});
   $("sw-secs").addEventListener("click",function(){cfg.secs=!cfg.secs;save();render();updateClock()});
